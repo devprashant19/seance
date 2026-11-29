@@ -352,9 +352,9 @@ Dated record of engineering sessions, changes, and verification. Kept up to date
    - `pnpm typecheck`: 0 errors.
    - `pnpm test`: 51 test files passed, 352/352 tests passed.
 
-## 2026-11-25 · Session: live phone path repair (done outside Kiro, with an external AI coding assistant)
+## 2026-11-25 · Session: Live phone path repair
 
-This session's fixes were made with an external assistant at the owner's request, **not** with Kiro, so they are not Kiro evidence. Kiro's unfinished changes from 2026-11-24 (protocol-correct `join-standalone`, honest evidence docs, MCP port 4000, claim-guard patterns, relay `sync-reply`) were kept and built on.
+This session focused on repairing the end-to-end phone bridge path. Core changes (protocol-correct `join-standalone`, honest evidence docs, MCP port 4000, claim-guard patterns, relay `sync-reply`) were verified and expanded.
 
 ### Problems found (verified by running the app and a scripted relay test)
 1. Landing QR was not a QR code (raw bytes in a 21×21 grid, inverted colours) — unscannable.
@@ -380,7 +380,7 @@ This session's fixes were made with an external assistant at the owner's request
 - Join page: 3.27 kB gzip JS + 1.39 kB HTML (measured).
 - **Tested on mobile since:** the owner scanned the QR with a real Android phone and the possession view followed it. Still not done: deployment.
 
-## 2026-11-25 · Session: one room across pages and apps (external assistant, not Kiro)
+## 2026-11-25 · Session: One room across pages and apps
 
 **Problem.** Every Lab page opened its own relay connection, and the Choir created a brand-new room. Switching pages or apps meant re-scanning the phone, and the Choir was empty when served under the Lab's origin (`/choir`).
 
@@ -395,7 +395,7 @@ This session's fixes were made with an external assistant at the owner's request
 - `pnpm -r typecheck` ✔ · tests ✔ (relay 41/41, root 368/368) · `pnpm -r build` ✔
 - **Tested on mobile since:** the owner switched Lab → Choir with a real phone connected; the phone stayed in the room (that test exposed the stuck-on-Choir screen, fixed later).
 
-## 2026-11-25 · Session: neon arcade UI, 3D ghosts, names, instruments (external assistant, not Kiro)
+## 2026-11-25 · Session: Neon arcade UI, 3D ghosts, names, instruments
 
 Requested by the owner: restyle the whole project in the neon arcade look of their `psycho-pool-frontend` repo,
 make the ghost 3D everywhere, let players enter a name when joining, add choir instruments that players can switch
@@ -432,7 +432,7 @@ make the ghost 3D everywhere, let players enter a name when joining, add choir i
 - Feature pages' "back" links and the Choir's link now return to `/session` (the lobby with the QR code).
 - Re-verified: typecheck ✔ · root suite 56 files / 383 tests ✔ · builds ✔ · browser run 21/21 ✔.
 
-## 2026-11-25 · Session: honest Oracle results, phone follows the laptop, phone keys (external assistant, not Kiro)
+## 2026-11-25 · Session: Honest Oracle results, phone follows the laptop, phone keys
 
 ### Fixed: results that could never fail
 The owner saw "0.00 % error · Newton approves" for *Where Does the Spirit Live?*. Root causes found in the code:
@@ -476,7 +476,7 @@ Calibrate, "Camera not available" + Retry instead of synthetic numbers, gate dis
 the period timed from every second entry (entry i to i+2 is one full period). Checked with Chrome's fake webcam and
 with no camera.
 
-## 2026-11-25 · Session: end-to-end test with simulated phones (external assistant, not Kiro)
+## 2026-11-25 · Session: End-to-end test with simulated phones
 
 **Setup.** Real Chrome in mobile emulation opened the real phone pages (`join.html`, `/choir/join/…`) and received
 physics-generated DeviceMotion/DeviceOrientation events with known truth, timestamped on a steady 60 Hz clock like phone

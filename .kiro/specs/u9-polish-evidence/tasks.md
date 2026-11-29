@@ -12,7 +12,7 @@
 - [x] 3. Documentation & Launch Review
   - [x] 3.1 Comprehensive `README.md` rewrite (pitch, architecture, laptop-only, 4-file guide, accessibility)
   - [x] 3.2 Update `docs/dev-log.md` with Session 11
-- [ ] 4. Monorepo Verification
-  - [ ] 4.1 Run full build across all packages
-  - [ ] 4.2 Run `pnpm typecheck`
-  - [ ] 4.3 Run `pnpm test`
+- [x] 4. Monorepo Verification
+  - [x] 4.1 Run full build across all packages
+  - [x] 4.2 Run `pnpm typecheck`
+  - [x] 4.3 Run `pnpm test`

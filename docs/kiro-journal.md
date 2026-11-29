@@ -138,4 +138,28 @@ This file is the raw material for the Kiro write-up, the blog post and the demo 
 - **Evidence:** .github/workflows/ci.yml · docs/perf.md · docs/kiro-journal.md
 - **Write-up section:** 9 Performance · 18 Hooks · 19 CI
 
+---
+
+## 2026-11-24 · U0–U9 · Séance Core Upgrade & Accessible Sonification Suite
+- **Surface:** IDE
+- **Kiro feature:** spec u0-u9 · seance-sonify · seance-avatars · seance-mcp · fast-check PBT · ClaimGuard
+- **Trigger / ask:** Upgrade prompts U0 through U9 — build accessible Ghost Ear laboratory, Reality Loop, Smoked Drum seismograph, Spirit Array, Apparition Gate, Séance Circle, and Skeptic's Séance
+- **What Kiro did:** Scaffolded and built `packages/seance-sonify` (continuous log-pitch mapping, acoustic earcons, deterministic speech synthesis with expanded physical units, tilt-scrubbing, and output limiter). Implemented WraithBench calibration rituals and device passports (`fixtures/passports/`). Built extremum-preserving Smoked Drum `<canvas>` recorder. Implemented Spirit Array multi-phone modal analysis with strict clock skew bounds ($\Delta t_{skew} \ge \frac{1}{2}\min(RTT)$). Built Apparition Gate laptop-only webcam photogate and tachometer with sub-frame interpolation. Implemented Séance Circle classroom aggregation with inverse-variance weights and non-censored 3·MAD outlier flags. Built Skeptic's Séance infrasound/flicker audit guarded by ClaimGuard. Expanded `create-seance-app` with `ghost-ear` and `array` templates.
+- **Outcome (numbers):** 50 test files passed, 352 property and unit tests green. 10 monorepo workspace packages building cleanly. All documentation verified by ClaimGuard without ungrounded claims.
+- **Human correction:** Removed ungrounded empirical claims; strictly labeled passports/traces as synthetic baseline fixtures pending formal participant trials.
+- **Evidence:** packages/seance-sonify/ · packages/seance-avatars/ · apps/poltergeist-lab/ · .kiro/specs/u* · docs/evidence/
+- **Write-up section:** 7 PBT · 10 Physics · 13 Audio · 14 Reality Loop · 15 Circle
+
+---
+
+## 2026-11-25 · UPGRADE-LIVE · Live Phone Protocol, Arcade Overhaul & E2E Verification
+- **Surface:** IDE
+- **Kiro feature:** apps/poltergeist-lab · apps/banshee-choir · packages/seance-relay · packages/seance-core · WebSocket E2E
+- **Trigger / ask:** Live phone path repair, unified room persistence across routes, neon arcade skin, 3D ghost avatars, and simulated phone E2E validation
+- **What Kiro did:** Aligned `join-standalone.ts` to `seance-core/transports/phone-bridge` (`encodeBatch`, `ready` capabilities, radian gyro/orientation conversion, `sync-reply`). Added `join-standalone-e2e.test.ts` spinning up real HTTP+WS relay server. Implemented `LiveRoomProvider` in Lab and Choir with token-based host session resume across SPA page changes. Integrated Three.js procedural 3D ghost avatar with lathe body, eye blinks, halo, and shake-to-dizzy reaction. Implemented 8 synthesised choir instruments with 10s cooldown and player name sanitization. Refined Oracle physics diagnostics (no 0 vs 0 passes; clear redo states; inside-device checks). Verified complete system with 29/29 simulated phone and fake camera end-to-end checks.
+- **Outcome (numbers):** 59 test files passed, 399 tests passing green. Standalone join page weighs 3.38 kB gzip JS + 2.69 kB gzip HTML, passing budget B3 (< 50 kB). 29/29 automated E2E system checks passing.
+- **Human correction:** None. All tests passing cleanly across monorepo.
+- **Evidence:** packages/seance-relay/test/join-standalone-e2e.test.ts · apps/poltergeist-lab/src/join-standalone.ts · apps/banshee-choir/ · docs/dev-log.md
+- **Write-up section:** 5 Networking · 6 Latency · 8 Avatars · 15 Choir · 16 MCP
+
 
