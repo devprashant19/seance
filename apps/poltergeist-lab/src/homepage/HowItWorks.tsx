@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const STEPS = [
   {
@@ -23,8 +23,46 @@ const STEPS = [
   },
 ];
 
+const CYCLE_MS = 4000;
+
 export function HowItWorks() {
   const [activeStep, setActiveStep] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const startTimer = useCallback(() => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => {
+      setActiveStep((prev) => (prev + 1) % STEPS.length);
+    }, CYCLE_MS);
+  }, []);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (prefersReduced) return;
+
+    startTimer();
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [startTimer]);
+
+  const handleStepClick = (i: number) => {
+    setActiveStep(i);
+    if (!paused) startTimer();
+  };
+
+  const handleMouseEnter = () => {
+    setPaused(true);
+    if (timerRef.current) clearInterval(timerRef.current);
+  };
+
+  const handleMouseLeave = () => {
+    setPaused(false);
+    startTimer();
+  };
 
   return (
     <section className="section how-it-works" id="how-it-works">
@@ -38,13 +76,17 @@ export function HowItWorks() {
           </p>
         </div>
 
-        <div className="walkthrough-layout reveal">
+        <div
+          className="walkthrough-layout reveal"
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
+        >
           <div className="walkthrough-steps">
             {STEPS.map((step, i) => (
               <button
                 key={step.number}
                 className={`walkthrough-step${i === activeStep ? " walkthrough-step--active" : ""}`}
-                onClick={() => setActiveStep(i)}
+                onClick={() => handleStepClick(i)}
                 type="button"
                 aria-pressed={i === activeStep}
               >
@@ -55,6 +97,12 @@ export function HowItWorks() {
                     <p className="walkthrough-step-desc">{step.desc}</p>
                   )}
                 </div>
+                {i === activeStep && (
+                  <div
+                    className={`walkthrough-step-progress${paused ? " walkthrough-step-progress--paused" : ""}`}
+                    key={`progress-${activeStep}`}
+                  />
+                )}
               </button>
             ))}
           </div>

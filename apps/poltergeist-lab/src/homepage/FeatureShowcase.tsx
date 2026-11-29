@@ -43,7 +43,7 @@ const FEATURES = [
 
 export function FeatureShowcase() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [activeIndex, setActiveIndex] = useState(-1);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -61,7 +61,7 @@ export function FeatureShowcase() {
       const stickyProgress = -rect.top / (sectionHeight - viewportH);
 
       if (stickyProgress < 0 || stickyProgress > 1) {
-        setActiveIndex(stickyProgress > 1 ? FEATURES.length - 1 : -1);
+        setActiveIndex(stickyProgress > 1 ? FEATURES.length - 1 : 0);
         return;
       }
 

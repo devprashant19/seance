@@ -678,6 +678,7 @@
 }
 
 .walkthrough-step {
+  position: relative;
   display: flex;
   gap: 20px;
   align-items: flex-start;
@@ -689,6 +690,7 @@
   text-align: left;
   color: var(--text-white);
   transition: all 400ms var(--ease-out);
+  overflow: hidden;
 }
 
 .walkthrough-step:hover {
@@ -704,6 +706,25 @@
 
 .walkthrough-step--active:hover {
   background: rgba(255, 255, 255, 0.95);
+}
+
+.walkthrough-step-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--brand);
+  border-radius: 0 2px 2px 0;
+  animation: step-progress 4s linear forwards;
+}
+
+.walkthrough-step-progress--paused {
+  animation-play-state: paused;
+}
+
+@keyframes step-progress {
+  from { width: 0; }
+  to { width: 100%; }
 }
 
 .walkthrough-step-number {
