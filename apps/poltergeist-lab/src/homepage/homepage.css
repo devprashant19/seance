@@ -1292,20 +1292,20 @@
    ============================================= */
 .brand-billboard {
   background: var(--bg-white);
-  padding: 48px 0 24px;
-  overflow: hidden;
+  padding: 48px var(--container-pad) 24px;
   text-align: center;
 }
 
 .brand-billboard-text {
   font-family: var(--font-sans);
-  font-size: clamp(120px, 18vw, 300px);
+  font-size: clamp(48px, 18vw, 300px);
   font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 0.85;
   color: var(--brand);
   user-select: none;
-  white-space: nowrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 /* =============================================
