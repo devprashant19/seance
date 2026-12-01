@@ -87,9 +87,9 @@ export function CircleRoute(): React.ReactElement {
   };
 
   return (
-    <div style={{ maxWidth: 960, margin: "0 auto", padding: "2rem 1rem", color: "#eee8ff", fontFamily: "monospace" }}>
+    <main className="sx-page" style={{ maxWidth: 960, margin: "0 auto", color: "#eee8ff" }}>
       <header style={{ marginBottom: "1.5rem" }}>
-        <Link to="/session" style={{ color: "#00e5ff", textDecoration: "none" }}>&larr; Back to Lab</Link>
+        <Link to="/session" className="sx-ghost-btn" style={{ marginBottom: 12 }}>← Séance lobby</Link>
         <h1 style={{ fontSize: "1.8rem", margin: "0.5rem 0 0.25rem", color: "#f5f0ff" }}>
           Séance Circle: Classroom Board
         </h1>
@@ -277,12 +277,12 @@ export function CircleRoute(): React.ReactElement {
           />
           <button
             type="submit"
-            style={{ background: "#00b377", color: "#fff", border: "none", padding: "0.5rem 1.25rem", borderRadius: 6, cursor: "pointer", fontWeight: "bold" }}
+            className="sx-btn sx-btn--cyan sx-btn--small"
           >
             + Add Team Run
           </button>
         </form>
       </div>
-    </div>
+    </main>
   );
 }

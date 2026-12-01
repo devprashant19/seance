@@ -86,9 +86,9 @@ export function WraithBench() {
   }, []);
 
   return (
-    <div style={{ maxWidth: 800, margin: "0 auto", padding: "2rem", fontFamily: "monospace", color: "#eee8ff" }}>
-      <nav style={{ marginBottom: "2rem" }}>
-        <Link to="/session" style={{ color: "#b0a6cc", textDecoration: "none" }}>← Back to Sanctum</Link>
+    <main className="sx-page" style={{ maxWidth: 860, margin: "0 auto", color: "#eee8ff" }}>
+      <nav style={{ marginBottom: "1.5rem" }}>
+        <Link to="/session" className="sx-ghost-btn">← Séance lobby</Link>
       </nav>
 
       <header style={{ marginBottom: "2rem", borderBottom: "1px solid #2d1b4e", paddingBottom: "1rem" }}>
@@ -179,12 +179,12 @@ export function WraithBench() {
               {stepResult.passed ? "✓ Invariant Verified" : "✗ Invariant Failed"}
             </div>
             <div style={{ marginTop: "0.5rem" }}>{stepResult.message}</div>
-            <pre style={{ marginTop: "0.5rem", fontSize: "0.8rem", background: "rgba(0,0,0,0.2)", padding: "0.5rem", borderRadius: 4 }}>
+            <pre style={{ marginTop: "0.5rem", fontSize: "0.8rem", background: "rgba(0,0,0,0.2)", padding: "0.5rem", borderRadius: 4, fontFamily: "var(--sx-font-mono)" }}>
               {JSON.stringify(stepResult.measured, null, 2)}
             </pre>
           </div>
         )}
       </section>
-    </div>
+    </main>
   );
 }

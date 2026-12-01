@@ -66,34 +66,29 @@ export function InputsForm({ specs, onSubmit }: InputsFormProps) {
               onChange={(e) => handleChange(spec.key, spec, e.target.value)}
               style={{
                 flex: 1,
-                padding: "6px 10px",
-                background: "#1a0a2e",
-                border: errors[spec.key] ? "1px solid #a44" : "1px solid #3d2466",
+                minWidth: 0,
+                width: "100%",
+                padding: "8px 12px",
+                background: "rgba(10, 5, 20, 0.9)",
+                border: errors[spec.key] ? "1px solid #ff3b8d" : "1px solid var(--sx-line)",
                 borderRadius: 4,
                 color: "#eee8ff",
+                fontFamily: "var(--sx-font-mono)",
                 fontSize: 14,
               }}
             />
-            <span style={{ fontSize: 12, color: "#8a7bb5", minWidth: 40 }}>{spec.unit}</span>
+            <span style={{ fontSize: 12, color: "#8a7bb5", minWidth: 40, fontFamily: "var(--sx-font-mono)" }}>{spec.unit}</span>
           </div>
           {errors[spec.key] && (
-            <span style={{ fontSize: 11, color: "#f66" }}>{errors[spec.key]}</span>
+            <span style={{ fontSize: 11, color: "#ff3b8d" }}>{errors[spec.key]}</span>
           )}
         </label>
       ))}
       <button
         type="submit"
         disabled={Object.keys(errors).length > 0}
-        style={{
-          marginTop: 8,
-          padding: "10px 24px",
-          background: Object.keys(errors).length > 0 ? "#1f0a35" : "#2a0a4a",
-          border: "1px solid #5a2d8c",
-          color: "#e6e0ff",
-          borderRadius: 6,
-          cursor: Object.keys(errors).length > 0 ? "not-allowed" : "pointer",
-          fontSize: 14,
-        }}
+        className="sx-btn"
+        style={{ marginTop: 8, width: "100%" }}
       >
         Start Recording
       </button>

@@ -10,12 +10,20 @@ import { ExportMenu } from "./ExportMenu.js";
 import { NotebookView } from "../features/notebook/index.js";
 import { diagnoseDiscrepancies, type SpiritDiagnosis } from "../oracle/explain.js";
 import { AskTheSpiritModal } from "../oracle/AskTheSpiritModal.js";
-import { computeTimingStats } from "seance-core";
+import { computeTimingStats, decodeTrace } from "seance-core";
 import { useLiveRoom, useLiveBatches } from "../live/LiveRoom.js";
 import { HowTo } from "./HowTo.js";
 import { GUIDES } from "./guides.js";
 import { Link } from "react-router-dom";
 import { toTimeSamples } from "seance-core/transports/phone-bridge";
+import type { ReplayPlayState } from "../replay/ReplayController.js";
+
+export interface ReplayProps {
+  readonly trace: Record<string, unknown>;
+  readonly playState: ReplayPlayState;
+  readonly speed: number;
+  readonly onPlayStateChange: (state: ReplayPlayState) => void;
+}
 
 type LiveStatus = "connecting" | "waiting-phone" | "live" | "error";
 
@@ -29,7 +37,13 @@ interface ChannelBuffer {
   samples: { t: number; v: readonly number[] }[];
 }
 
-export function ExperimentRunner({ experiment }: { experiment: ExperimentDefinition }) {
+export function ExperimentRunner({
+  experiment,
+  replay,
+}: {
+  experiment: ExperimentDefinition;
+  replay?: ReplayProps;
+}) {
   const [state, setState] = useState<RunnerState>("SETUP");
   /** Where this experiment's data comes from: only phone experiments can record here. */
   const source = GUIDES[experiment.id]?.source ?? "phone";
@@ -72,6 +86,131 @@ export function ExperimentRunner({ experiment }: { experiment: ExperimentDefinit
     }
   });
   const recordTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const replayCursorRef = useRef(0);
+
+  // Sync replay state from ReplayController (Play / Pause / Speed / Skip to Verdict)
+  useEffect(() => {
+    if (!replay) return;
+
+    // Extract inputs from trace metadata or fall back to experiment defaults
+    const traceInputs: Record<string, number> = {};
+    for (const spec of experiment.inputs) {
+      traceInputs[spec.key] = spec.defaultValue;
+    }
+    const rawInputs = replay.trace["inputs"] as Record<string, unknown> | undefined;
+    if (rawInputs && typeof rawInputs === "object") {
+      for (const [k, v] of Object.entries(rawInputs)) {
+        if (typeof v === "number") traceInputs[k] = v;
+        else if (v && typeof v === "object" && "value" in v && typeof (v as { value: unknown }).value === "number") {
+          traceInputs[k] = (v as { value: number }).value;
+        }
+      }
+    }
+
+    let decoded: ReturnType<typeof decodeTrace>;
+    try {
+      decoded = decodeTrace(replay.trace);
+    } catch {
+      setErrorMsg("Could not decode replay trace.");
+      setState("ERROR");
+      return;
+    }
+
+    const buildChannelSamples = (chId: string) => {
+      const ch = decoded.channels.find((c) => c.id === chId)
+        ?? (chId === "accelG" ? decoded.channels.find((c) => c.id === "accel") : undefined)
+        ?? (chId === "accel" ? decoded.channels.find((c) => c.id === "accelG") : undefined);
+      if (!ch) return [];
+      const samples: { t: number; v: readonly number[] }[] = [];
+      for (let i = 0; i < ch.t.length; i++) {
+        samples.push({
+          t: ch.t[i]!,
+          v: ch.data.map((axis) => axis[i] ?? 0),
+        });
+      }
+      return samples;
+    };
+
+    if (replay.playState === "ready") {
+      replayCursorRef.current = 0;
+      channelsRef.current = new Map();
+      setChartData([]);
+      setProgress(0);
+      setVerdict(null);
+      setState("SETUP");
+      return;
+    }
+
+    if (replay.playState === "done") {
+      setInputs(traceInputs);
+      channelsRef.current = new Map();
+      for (const chId of experiment.channels) {
+        channelsRef.current.set(chId, {
+          name: chId,
+          unit: "SI",
+          samples: buildChannelSamples(chId),
+        });
+      }
+      setProgress(1);
+      setState("ANALYZING");
+      return;
+    }
+
+    if (replay.playState === "paused") {
+      return;
+    }
+
+    // playing
+    setInputs(traceInputs);
+    setState("RECORDING");
+    if (replayCursorRef.current === 0) {
+      channelsRef.current = new Map();
+      for (const chId of experiment.channels) {
+        channelsRef.current.set(chId, { name: chId, unit: "SI", samples: [] });
+      }
+      setChartData([]);
+    }
+
+    const allByChannel = new Map<string, { t: number; v: readonly number[] }[]>();
+    let maxLen = 0;
+    for (const chId of experiment.channels) {
+      const s = buildChannelSamples(chId);
+      allByChannel.set(chId, s);
+      if (s.length > maxLen) maxLen = s.length;
+    }
+
+    if (maxLen === 0) {
+      replay.onPlayStateChange("done");
+      return;
+    }
+
+    const primaryId = experiment.channels[0] ?? "";
+    const chunkSize = Math.max(1, Math.round(4 * replay.speed));
+    const timer = setInterval(() => {
+      const start = replayCursorRef.current;
+      const end = Math.min(maxLen, start + chunkSize);
+      for (const chId of experiment.channels) {
+        const all = allByChannel.get(chId) ?? [];
+        const buf = channelsRef.current.get(chId);
+        if (buf && start < all.length) {
+          buf.samples.push(...all.slice(start, Math.min(end, all.length)));
+        }
+      }
+      const primarySlice = (allByChannel.get(primaryId) ?? []).slice(start, end);
+      if (primarySlice.length > 0) {
+        const pts = primarySlice.map((s) => ({ t: s.t, v: Math.hypot(...s.v) }));
+        setChartData((prev) => [...prev, ...pts].slice(-600));
+      }
+      replayCursorRef.current = end;
+      setProgress(end / maxLen);
+      if (end >= maxLen) {
+        clearInterval(timer);
+        replay.onPlayStateChange("done");
+      }
+    }, 40);
+
+    return () => clearInterval(timer);
+  }, [replay, experiment]);
 
   const handleInputsSubmit = useCallback((vals: Record<string, number>) => {
     setInputs(vals);
@@ -181,7 +320,8 @@ export function ExperimentRunner({ experiment }: { experiment: ExperimentDefinit
     setShowNotebook(false);
     setShowSpirit(false);
     setDiagnoses([]);
-  }, []);
+    replay?.onPlayStateChange("ready");
+  }, [replay]);
 
   const channelList = [...channelsRef.current.values()].map((ch) => ({
     name: ch.name,
@@ -190,7 +330,7 @@ export function ExperimentRunner({ experiment }: { experiment: ExperimentDefinit
   }));
 
   return (
-    <div style={{ maxWidth: 560, margin: "0 auto", padding: 16 }}>
+    <div style={{ maxWidth: 1080, margin: "0 auto", padding: "8px 0" }}>
       <h2 style={{ fontSize: 22, fontWeight: 300, marginBottom: 4 }}>{experiment.name}</h2>
       <p style={{ fontSize: 13, color: "#b4a9d6", marginBottom: 20 }}>{experiment.plain}</p>
 
@@ -204,22 +344,47 @@ export function ExperimentRunner({ experiment }: { experiment: ExperimentDefinit
         </div>
       )}
 
-      {(state === "SETUP" || state === "READY_CHECK") && (
-        <HowTo experimentId={experiment.id} compact={state === "READY_CHECK"} />
-      )}
+      {/* Responsive side-by-side layout: Animated Demo (left) + Live Controls / Results (right) */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
+          gap: 24,
+          alignItems: "start",
+          width: "100%",
+        }}
+      >
+        <div style={{ minWidth: 0 }}>
+          <HowTo
+            experimentId={experiment.id}
+            compact={state !== "SETUP"}
+            externalPlaying={replay ? replay.playState === "playing" : undefined}
+            externalProgress={replay ? (replay.playState === "done" ? 1 : progress) : undefined}
+            speed={replay?.speed}
+          />
+        </div>
 
-      {state === "SETUP" && source === "camera" && (
+        <div style={{ minWidth: 0 }}>
+
+      {state === "SETUP" && replay && (
+        <div className="sx-box" style={{ padding: 16, textAlign: "center", marginBottom: 16 }}>
+          <p className="sx-muted" style={{ margin: 0 }}>
+            Trace loaded. Press <strong>Play</strong> or <strong>Skip to Verdict</strong> above to analyse it.
+          </p>
+        </div>
+      )}
+      {state === "SETUP" && !replay && source === "camera" && (
         <div className="sx-box" style={{ padding: 16, marginBottom: 16 }}>
           <p style={{ marginBottom: 12 }}>This experiment uses the laptop camera, so it runs on the Apparition Gate page — not with the phone.</p>
           <Link to="/gate" className="sx-btn sx-btn--cyan sx-btn--small">Open the Apparition Gate &rarr;</Link>
         </div>
       )}
-      {state === "SETUP" && source === "mic" && (
+      {state === "SETUP" && !replay && source === "mic" && (
         <div className="sx-box" style={{ padding: 16, marginBottom: 16 }}>
           <p>Live microphone capture isn&apos;t connected to the Lab yet, so this experiment can&apos;t record right now.</p>
         </div>
       )}
-      {state === "SETUP" && source === "phone" && (
+      {state === "SETUP" && !replay && source === "phone" && (
         <InputsForm specs={experiment.inputs} onSubmit={handleInputsSubmit} />
       )}
 
@@ -231,15 +396,26 @@ export function ExperimentRunner({ experiment }: { experiment: ExperimentDefinit
           </p>
           <p role="status" style={{ fontSize: 13, marginBottom: 20, color: liveStatus === "live" ? "#00ff99" : "#ffe066" }}>
             {liveStatus === "live" && "Phone connected — live data is streaming."}
-            {liveStatus === "waiting-phone" && `No phone yet — scan the QR on the home page (room ${room.code ?? "…"}), or use Replay.`}
+            {liveStatus === "waiting-phone" && (
+              <>
+                No phone yet — <Link to="/session" style={{ color: "#00ffff" }}>scan the QR</Link> (room {room.code ?? "…"}), or{" "}
+                <Link to="/replay" style={{ color: "#00ffff" }}>use Replay</Link>.
+              </>
+            )}
             {liveStatus === "connecting" && "Connecting to the séance…"}
             {liveStatus === "error" && "Can't reach the séance server — retrying… (Replay works offline.)"}
           </p>
-          <button onClick={handleStartRecording} disabled={liveStatus !== "live"} style={{
-            padding: "12px 32px", background: "#2a0a4a", border: "1px solid #5a2d8c",
-            color: "#e6e0ff", borderRadius: 6, cursor: liveStatus === "live" ? "pointer" : "not-allowed", fontSize: 16,
-            opacity: liveStatus === "live" ? 1 : 0.5,
-          }}>Begin Recording</button>
+          <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+            <button onClick={() => setState("SETUP")} style={{
+              padding: "12px 20px", background: "#1a0a2e", border: "1px solid #3d2466",
+              color: "#c9bfe6", borderRadius: 6, cursor: "pointer", fontSize: 14,
+            }}>← Change inputs</button>
+            <button onClick={handleStartRecording} disabled={liveStatus !== "live"} style={{
+              padding: "12px 32px", background: "#2a0a4a", border: "1px solid #5a2d8c",
+              color: "#e6e0ff", borderRadius: 6, cursor: liveStatus === "live" ? "pointer" : "not-allowed", fontSize: 16,
+              opacity: liveStatus === "live" ? 1 : 0.5,
+            }}>Begin Recording</button>
+          </div>
         </div>
       )}
 
@@ -331,6 +507,8 @@ export function ExperimentRunner({ experiment }: { experiment: ExperimentDefinit
           }}>Try Again</button>
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }

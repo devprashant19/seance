@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom";
 import { ExperimentRunner } from "../lab/ExperimentRunner.js";
 import { getExperimentById } from "../lab/registry.js";
 
@@ -16,12 +17,12 @@ interface TraceManifest {
   traces: TraceManifestEntry[];
 }
 
-type PlayState = "loading" | "ready" | "playing" | "paused" | "done" | "error";
+export type ReplayPlayState = "loading" | "ready" | "playing" | "paused" | "done" | "error";
 
 export function ReplayController({ traceId }: { traceId?: string }) {
   const [manifest, setManifest] = useState<TraceManifest | null>(null);
   const [selectedId, setSelectedId] = useState(traceId ?? "");
-  const [playState, setPlayState] = useState<PlayState>("loading");
+  const [playState, setPlayState] = useState<ReplayPlayState>("loading");
   const [speed, setSpeed] = useState(1);
   const [errorMsg, setErrorMsg] = useState("");
   const [traceData, setTraceData] = useState<Record<string, unknown> | null>(null);
@@ -31,16 +32,14 @@ export function ReplayController({ traceId }: { traceId?: string }) {
       .then((r) => r.json())
       .then((data: TraceManifest) => {
         setManifest(data);
-        if (!selectedId && data.traces.length > 0) {
-          setSelectedId(data.traces[0]!.id);
-        }
+        setSelectedId((prev) => prev || data.traces[0]?.id || "");
         setPlayState("ready");
       })
       .catch(() => {
         setErrorMsg("Could not load trace manifest.");
         setPlayState("error");
       });
-  }, [selectedId]);
+  }, []);
 
   const loadTrace = useCallback(async (id: string) => {
     setPlayState("loading");
@@ -66,7 +65,10 @@ export function ReplayController({ traceId }: { traceId?: string }) {
   const experiment = selectedEntry ? getExperimentById(selectedEntry.experiment) : undefined;
 
   return (
-    <div style={{ maxWidth: 600, margin: "0 auto", padding: 16 }}>
+    <div style={{ maxWidth: 1080, margin: "0 auto", padding: 16 }}>
+      <div style={{ marginBottom: 14 }}>
+        <Link to="/session" className="sx-ghost-btn">&larr; Séance lobby</Link>
+      </div>
       <div style={{
         display: "inline-flex", alignItems: "center", gap: 8,
         padding: "4px 12px", background: "rgba(0,255,255,0.1)",
@@ -105,25 +107,43 @@ export function ReplayController({ traceId }: { traceId?: string }) {
             </select>
           </div>
 
-          <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+          <div className="sx-box" style={{ display: "flex", gap: 10, marginBottom: 20, padding: 12, flexWrap: "wrap", alignItems: "center" }}>
             <button
-              onClick={() => setPlayState(playState === "playing" ? "paused" : "playing")}
-              style={btnStyle}
+              onClick={() => {
+                if (playState === "done") {
+                  setPlayState("playing");
+                } else {
+                  setPlayState(playState === "playing" ? "paused" : "playing");
+                }
+              }}
+              className="sx-btn sx-btn--small"
             >
-              {playState === "playing" ? "Pause" : "Play"}
+              {playState === "playing" ? "⏸ Pause" : playState === "done" ? "↻ Replay" : "▶ Play"}
             </button>
             <select
               value={speed}
               onChange={(e) => setSpeed(Number(e.target.value))}
-              style={{ ...btnStyle, minWidth: 60 }}
+              aria-label="Replay speed"
+              style={{ ...btnStyle, minWidth: 68, fontFamily: "var(--sx-font-mono)" }}
             >
               <option value={1}>1×</option>
               <option value={4}>4×</option>
             </select>
-            <button onClick={() => setPlayState("done")} style={btnStyle}>Skip to Verdict</button>
+            <button onClick={() => setPlayState("done")} className="sx-ghost-btn">Skip to Verdict →</button>
           </div>
 
-          {experiment && traceData && <ExperimentRunner experiment={experiment} />}
+          {experiment && traceData && (
+            <ExperimentRunner
+              key={selectedId}
+              experiment={experiment}
+              replay={{
+                trace: traceData,
+                playState,
+                speed,
+                onPlayStateChange: setPlayState,
+              }}
+            />
+          )}
         </>
       )}
     </div>

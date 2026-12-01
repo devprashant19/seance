@@ -135,19 +135,9 @@ export function ExportMenu({ experimentId, channels, verdict, inputs }: ExportMe
 
   return (
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-      <button onClick={handleRawCsv} style={btnStyle}>Export Raw CSV</button>
-      <button onClick={handleSummaryCsv} disabled={!verdict} style={btnStyle}>Export Summary</button>
-      <button onClick={handleSeanceJson} style={btnStyle}>Export .seance</button>
+      <button onClick={handleRawCsv} className="sx-ghost-btn">Export Raw CSV</button>
+      <button onClick={handleSummaryCsv} disabled={!verdict} className="sx-ghost-btn">Export Summary</button>
+      <button onClick={handleSeanceJson} className="sx-ghost-btn sx-ghost-btn--pink">Export .seance</button>
     </div>
   );
 }
-
-const btnStyle: React.CSSProperties = {
-  padding: "6px 16px",
-  background: "#1a0a2e",
-  border: "1px solid #3d2466",
-  color: "#c9bfe6",
-  borderRadius: 4,
-  cursor: "pointer",
-  fontSize: 12,
-};

@@ -36,9 +36,9 @@ export function ArrayRoute() {
   }, []);
 
   return (
-    <div style={{ maxWidth: 880, margin: "0 auto", padding: "2rem", fontFamily: "monospace", color: "#eee8ff" }}>
+    <main className="sx-page" style={{ maxWidth: 960, margin: "0 auto", color: "#eee8ff" }}>
       <nav style={{ marginBottom: "1.5rem" }}>
-        <Link to="/session" style={{ color: "#b0a6cc", textDecoration: "none" }}>← Back to Sanctum</Link>
+        <Link to="/session" className="sx-ghost-btn">← Séance lobby</Link>
       </nav>
 
       <header style={{ marginBottom: "2rem", borderBottom: "1px solid #2d1b4e", paddingBottom: "1rem" }}>
@@ -103,6 +103,6 @@ export function ArrayRoute() {
           <strong>Energy Exchange Beat Period:</strong> T_beat = 1 / |f₂ - f₁| = <strong>6.67 ± 0.35 s</strong>
         </div>
       </section>
-    </div>
+    </main>
   );
 }

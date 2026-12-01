@@ -20,12 +20,11 @@ export function LabRunner() {
   }
 
   return (
-    <main style={{
-      minHeight: "100vh", padding: 24,
+    <main className="sx-page" style={{
       background: "transparent",
     }}>
-      <div style={{ maxWidth: 560, margin: "0 auto" }}>
-        <Link to="/lab" style={{ color: "#8a7bb5", fontSize: 13, textDecoration: "none", marginBottom: 16, display: "block" }}>
+      <div style={{ maxWidth: 1080, margin: "0 auto" }}>
+        <Link to="/lab" className="sx-ghost-btn" style={{ marginBottom: 16 }}>
           ← All experiments
         </Link>
         <ExperimentRunner experiment={experiment} />
