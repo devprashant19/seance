@@ -37,6 +37,10 @@
   - _Requirements: 5.2_
 - [x] 4.7 `OraclePanel` with avatar reaction (reduced-motion aware)
   - _Requirements: 5.5, 8.4_
+- [x] 4.8 Relative-uncertainty guard (`uncertain` tier: "Too uncertain to judge") when σ / |value| > 20%, with guidance and `OraclePanel` / Ghost Ear support
+  - _Requirements: 5.3, 5.5_
+- [x] 4.9 Unit tests (20% boundary) and property test (P-LAB-7: relative uncertainty > 20% never passes)
+  - _Requirements: 5.3_
 
 - [x] 5. Experiments (each also has its own spec under `.kiro/specs/experiments/`)
 - [x] 5.1 `pendulum-g` written by hand as the reference pattern (theory, analysis, uncertainty, notebook, card, property tests)

@@ -64,9 +64,11 @@ Experiments are plugins built with `defineExperiment()` from `seance-core` and l
 2. IF confidence is low (any major diagnostic, jitter > 30%, or dropouts > 2% in the analysed window), THEN THE SYSTEM SHALL assign `cursed` regardless of z.
    **Property:** increasing jitter while all other inputs are fixed never increases confidence.
    **Property:** increasing |x − ref| while all other inputs are fixed never moves the tier towards `approves`.
-3. THE SYSTEM SHALL show the dominant uncertainty term in plain language on every verdict.
-4. WHEN the tier is `disagree` or `cursed`, THE SYSTEM SHALL list the most likely causes, each with a fix, ranked by severity.
-5. THE SYSTEM SHALL show every verdict as a spooky line plus a plain-language line.
+3. IF the relative uncertainty σ / |value| exceeds 20% (0.20) when a reference exists (or when |value| is 0 with σ > 0), THEN THE SYSTEM SHALL assign the `uncertain` tier ("Too uncertain to judge") with guidance to improve the setup (e.g. tie the string to a fixed point, swing gently, record longer), and SHALL never assign `approves`.
+   **Property:** for any result whose relative uncertainty exceeds 20%, the verdict tier is never `approves`.
+4. THE SYSTEM SHALL show the dominant uncertainty term in plain language on every verdict.
+5. WHEN the tier is `disagree`, `cursed`, or `uncertain`, THE SYSTEM SHALL list the most likely causes, each with a fix, ranked by severity.
+6. THE SYSTEM SHALL show every verdict as a spooky line plus a plain-language line.
 
 ### Requirement 6 — Replay mode
 

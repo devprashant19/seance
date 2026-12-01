@@ -9,11 +9,14 @@ import type {
   Confidence,
 } from "./types.js";
 
+export const MAX_RELATIVE_UNCERTAINTY = 0.2;
+
 const SPOOKY_HEADLINES: Record<VerdictTier, string> = {
   approves: "Newton approves.",
   veil: "The veil is thin.",
   disagree: "The spirits disagree.",
   cursed: "The data is cursed — here’s why.",
+  uncertain: "Too uncertain to judge.",
   measured: "The spirit has spoken.",
 };
 
@@ -22,6 +25,7 @@ const PLAIN_HEADLINES: Record<VerdictTier, string> = {
   veil: "Result is close but not quite within one standard deviation.",
   disagree: "The measured value differs significantly from the reference.",
   cursed: "Data quality is too poor for a trustworthy result.",
+  uncertain: "Relative uncertainty exceeds 20% — the error bar is too wide for a trustworthy pass or fail.",
   measured: "There is no accepted value to compare this with, so this is a measurement, not a pass/fail.",
 };
 
@@ -84,9 +88,22 @@ function findDominantTerm(
   return { name: maxName, share: maxShare };
 }
 
-function assignTier(z: number, confidence: Confidence): VerdictTier {
+export function hasExcessiveRelativeUncertainty(result: ExperimentResult): boolean {
+  if (result.reference === null) return false;
+  const absVal = Math.abs(result.measured);
+  const absUnc = Math.abs(result.uncertainty);
+  if (absVal === 0) return absUnc > 0;
+  return absUnc / absVal > MAX_RELATIVE_UNCERTAINTY;
+}
+
+function assignTier(
+  z: number,
+  confidence: Confidence,
+  tooUncertain: boolean,
+): VerdictTier {
   if (confidence === "low") return "cursed";
   if (Number.isNaN(z)) return "measured";
+  if (tooUncertain) return "uncertain";
   if (z > 3) return "cursed";
   if (z <= 1) return "approves";
   if (z <= 2) return "veil";
@@ -97,8 +114,21 @@ function buildCauses(
   stats: TraceStats,
   diagnostics: readonly Diagnostic[],
   dominant: { name: string; share: number },
+  result: ExperimentResult,
+  tooUncertain: boolean,
 ): VerdictCause[] {
   const causes: VerdictCause[] = [];
+
+  if (tooUncertain) {
+    const absVal = Math.abs(result.measured);
+    const relPct = absVal > 0 ? ((Math.abs(result.uncertainty) / absVal) * 100).toFixed(0) : "∞";
+    causes.push({
+      spooky: "The error bar swallows the truth.",
+      plain: `Relative uncertainty is ${relPct}% (limit: ${(MAX_RELATIVE_UNCERTAINTY * 100).toFixed(0)}%).`,
+      fix: "Tie the string to a fixed point, swing gently, and record longer.",
+      severity: "major",
+    });
+  }
 
   for (const d of diagnostics) {
     if (d.severity === "major") {
@@ -180,8 +210,9 @@ export function judge(
   const z = computeZ(result);
   const percentError = computePercentError(result);
   const dominantTerm = findDominantTerm(budget);
-  const tier = assignTier(z, confidence);
-  const causes = buildCauses(stats, diagnostics, dominantTerm);
+  const tooUncertain = hasExcessiveRelativeUncertainty(result);
+  const tier = assignTier(z, confidence, tooUncertain);
+  const causes = buildCauses(stats, diagnostics, dominantTerm, result, tooUncertain);
 
   return {
     tier,

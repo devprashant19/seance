@@ -31,7 +31,7 @@ export interface VerdictCause {
 }
 
 /** "measured" = there is no accepted value to compare with, so no pass/fail (value ± uncertainty only). */
-export type VerdictTier = "approves" | "veil" | "disagree" | "cursed" | "measured";
+export type VerdictTier = "approves" | "veil" | "disagree" | "cursed" | "uncertain" | "measured";
 export type Confidence = "high" | "medium" | "low";
 
 export interface Verdict {

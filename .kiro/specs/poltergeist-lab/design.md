@@ -51,6 +51,12 @@ interface BudgetTerm { name: string; relative: number; sensitivity: number; shar
 interface AnalysisOutput { result: ExperimentResult; diagnostics: Diagnostic[]; budget: BudgetTerm[]; stats: TraceStats }
 
 // Oracle (see phases/phase-05-poltergeist-lab-mvp/physics-oracle.md)
+// Relative uncertainty guard: if |uncertainty / measured| > 0.20 (20%) when a reference exists,
+// assign tier "uncertain" ("Too uncertain to judge") instead of "approves"/"veil"/"disagree".
+// Justification for 20%: a hand-held pendulum run (g = 15 ± 6 m/s², ±40% relative uncertainty)
+// can overlap 9.81 m/s² purely because its error bar is huge (z < 1). A 20% ceiling ensures
+// any passing result has a meaningful signal-to-noise ratio (SNR >= 5) while still accommodating
+// noisy student phone runs (typical clean phone runs are 1–8% relative uncertainty).
 function judge(result: ExperimentResult, stats: TraceStats, diagnostics: Diagnostic[], budget: BudgetTerm[]): Verdict;
 ```
 
@@ -95,3 +101,4 @@ function judge(result: ExperimentResult, stats: TraceStats, diagnostics: Diagnos
 | P-LAB-4 | larger error never moves tier towards approves | 5.2 |
 | P-LAB-5 | replay ≡ direct analysis | 6.5 |
 | P-LAB-6 | `.seance` export/import round-trip | 7.3 |
+| P-LAB-7 | relative uncertainty > 20% never yields `approves` | 5.3 |

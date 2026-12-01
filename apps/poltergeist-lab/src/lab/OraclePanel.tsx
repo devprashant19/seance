@@ -6,6 +6,7 @@ const TIER_STYLES: Record<string, { bg: string; border: string; glow: string }> 
   veil: { bg: "#1f1a0a", border: "#5a4a2a", glow: "0 0 20px rgba(200,160,50,0.2)" },
   disagree: { bg: "#1a0a1f", border: "#4a2a5a", glow: "0 0 20px rgba(140,80,200,0.2)" },
   cursed: { bg: "#1f0a0a", border: "#5a2a2a", glow: "0 0 20px rgba(200,60,40,0.2)" },
+  uncertain: { bg: "#221608", border: "#9a6324", glow: "0 0 20px rgba(255,165,0,0.2)" },
   measured: { bg: "#0a1420", border: "#1f6f80", glow: "0 0 20px rgba(0,229,255,0.18)" },
 };
 

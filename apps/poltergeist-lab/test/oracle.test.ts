@@ -137,4 +137,21 @@ describe("Oracle judge", () => {
     expect(minIdx).toBeGreaterThan(-1);
     expect(majIdx).toBeLessThan(minIdx);
   });
+
+  it("refuses to pass g = 15 ± 6 m/s² (40% relative uncertainty) even when z <= 1", () => {
+    const result = goodResult({ measured: 15, uncertainty: 6, reference: 9.81 });
+    const v = judge(result, cleanStats(), [], simpleBudget());
+    expect(v.z).toBeLessThanOrEqual(1);
+    expect(v.tier).toBe("uncertain");
+    expect(v.spooky).toBe("Too uncertain to judge.");
+    expect(v.causes[0]?.fix).toMatch(/fixed point/i);
+  });
+
+  it("allows exactly 20% relative uncertainty at the boundary and rejects > 20%", () => {
+    const atBoundary = goodResult({ measured: 10, uncertainty: 2.0, reference: 9.81 });
+    expect(judge(atBoundary, cleanStats(), [], simpleBudget()).tier).toBe("approves");
+
+    const aboveBoundary = goodResult({ measured: 10, uncertainty: 2.01, reference: 9.81 });
+    expect(judge(aboveBoundary, cleanStats(), [], simpleBudget()).tier).toBe("uncertain");
+  });
 });

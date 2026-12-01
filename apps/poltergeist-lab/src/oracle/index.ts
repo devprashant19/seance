@@ -1,4 +1,8 @@
-export { judge } from "./judge.js";
+export {
+  judge,
+  MAX_RELATIVE_UNCERTAINTY,
+  hasExcessiveRelativeUncertainty,
+} from "./judge.js";
 export type {
   TraceStats,
   Diagnostic,

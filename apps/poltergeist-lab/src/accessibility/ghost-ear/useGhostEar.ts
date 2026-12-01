@@ -9,8 +9,8 @@ import { decodeTrace } from "seance-core";
 import { analyzePendulum } from "../../experiments/pendulum-g/analysis.js";
 import { pendulumUncertainty } from "../../experiments/pendulum-g/uncertainty.js";
 import { analyzeFreeFall } from "../../experiments/free-fall/analysis.js";
-import { analyzeSingingRuler } from "../../experiments/singing-ruler/analysis.js";
-import { analyzeSpinFindChip } from "../../experiments/spin-find-chip/analysis.js";
+import { singingRuler } from "../../experiments/singing-ruler/index.js";
+import { spinFindChip } from "../../experiments/spin-find-chip/index.js";
 import { announce } from "./announcer.js";
 
 export type GhostEarState =
@@ -77,20 +77,21 @@ export function useGhostEar() {
   // Fetch bundled trace matching chosen experiment
   useEffect(() => {
     let traceUrl = "/traces/pendulum-iphone.seance";
-    if (experiment === "free-fall") traceUrl = "/traces/freefall-android.seance";
-    else if (experiment === "singing-ruler") traceUrl = "/traces/ruler-iphone.seance";
-    else if (experiment === "spin-find-chip") traceUrl = "/traces/spin-android.seance";
+    if (experiment === "free-fall") traceUrl = "/traces/freefall-50cm.seance";
+    else if (experiment === "singing-ruler") traceUrl = "/traces/ruler-steel.seance";
+    else if (experiment === "spin-find-chip") traceUrl = "/traces/spin-find-chip-android.seance";
 
     fetch(traceUrl)
       .then((r) => {
         if (!r.ok) throw new Error("Fallback to default trace");
-        return r.arrayBuffer();
+        return r.json();
       })
-      .then((buf) => {
-        const trace = decodeTrace(new Uint8Array(buf));
+      .then((raw) => {
+        const trace = decodeTrace(raw);
         const gyro = trace.channels.find((c) => c.id === "gyro");
         const accel = trace.channels.find((c) => c.id === "accel" || c.id === "accelG");
-        const targetChannel = gyro || accel;
+        const audio = trace.channels.find((c) => c.id === "audio.spectrum");
+        const targetChannel = gyro || accel || audio;
 
         if (targetChannel && targetChannel.data[0]) {
           traceDataRef.current = {
@@ -145,10 +146,20 @@ export function useGhostEar() {
     const trace = traceDataRef.current;
     if (!trace) return;
 
+    const raw = trace.rawTrace as ReturnType<typeof decodeTrace> | undefined;
+    const toVectors = (chId: string) => {
+      const ch = raw?.channels.find((c) => c.id === chId);
+      if (!ch) return null;
+      return Array.from(ch.t, (t, i) => ({
+        t,
+        v: ch.data.map((axis) => axis[i] ?? 0),
+      }));
+    };
+
     let res: GhostEarResult;
 
     if (experiment === "free-fall") {
-      const samples = Array.from(trace.t, (t, i) => ({
+      const samples = toVectors("accel") ?? toVectors("accelG") ?? Array.from(trace.t, (t, i) => ({
         t,
         v: [0, 0, trace.v[i] ?? 0],
       }));
@@ -169,43 +180,45 @@ export function useGhostEar() {
         details: { fallTimeS: analysis.fallTimeS },
       };
     } else if (experiment === "singing-ruler") {
-      const analysis = analyzeSingingRuler([], {
-        thicknessM: 0.002,
-        lengthM: 0.25,
-        densityKgM3: 1100,
-      });
+      const spectrum = toVectors("audio.spectrum") ?? toVectors("accel") ?? [];
+      const expRes = singingRuler.analyze({ "audio.spectrum": spectrum }, {});
+      const eGpa = expRes.measured / 1e9;
+      const uncGpa = expRes.uncertainty / 1e9;
       const sentence = resultSentence({
-        label: "Fundamental frequency f1",
-        value: analysis.f1 || 120.5,
-        uncertainty: 1.2,
-        unit: "Hz",
+        label: "Young's modulus",
+        value: eGpa,
+        uncertainty: uncGpa,
+        unit: "GPa",
       });
       res = {
-        label: "Fundamental frequency f1",
-        value: analysis.f1 || 120.5,
-        uncertainty: 1.2,
-        unit: "Hz",
+        label: "Young's modulus",
+        value: eGpa,
+        uncertainty: uncGpa,
+        unit: "GPa",
         sentence,
-        details: { youngsModulusGPa: 2.1 },
       };
     } else if (experiment === "spin-find-chip") {
+      const gyroSamples = toVectors("gyro") ?? [];
+      const accelSamples = toVectors("accelG") ?? toVectors("accel") ?? [];
+      const expRes = spinFindChip.analyze({ gyro: gyroSamples, accelG: accelSamples }, {});
+      const rCm = expRes.measured * 100;
+      const uncCm = Math.max(0.05, expRes.uncertainty * 100);
       const sentence = resultSentence({
         label: "Chip radial offset",
-        value: 3.4,
-        uncertainty: 0.2,
+        value: rCm,
+        uncertainty: uncCm,
         unit: "cm",
       });
       res = {
         label: "Chip radial offset",
-        value: 3.4,
-        uncertainty: 0.2,
+        value: rCm,
+        uncertainty: uncCm,
         unit: "cm",
         sentence,
-        details: { direction: "toward top edge" },
       };
     } else {
       // Default: pendulum-g
-      const samples = Array.from(trace.t, (t, i) => ({
+      const samples = toVectors("gyro") ?? toVectors("accelG") ?? Array.from(trace.t, (t, i) => ({
         t,
         v: [trace.v[i] ?? 0, 0, 0],
       }));
@@ -231,9 +244,15 @@ export function useGhostEar() {
       };
     }
 
-    setResult(res);
+    const tooUncertain = res.value === 0 ? res.uncertainty > 0 : Math.abs(res.uncertainty / res.value) > 0.2;
+    const spoken = tooUncertain
+      ? `${res.sentence} Too uncertain to judge. Tie the string to a fixed point, swing gently, and record longer.`
+      : res.sentence;
+    const finalRes = tooUncertain ? { ...res, sentence: spoken } : res;
+
+    setResult(finalRes);
     setState("COMPLETED");
-    announceAndSpeak(res.sentence, true);
+    announceAndSpeak(spoken, true);
   }, [experiment, announceAndSpeak, triggerHaptic]);
 
   const startExperiment = useCallback(() => {

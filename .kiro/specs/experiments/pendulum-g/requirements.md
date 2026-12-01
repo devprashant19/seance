@@ -88,7 +88,8 @@ Measure the gravitational acceleration g by swinging a phone on a cord and timin
 
 1. IF sampling jitter exceeds 30% in the analysed window, THEN THE SYSTEM SHALL warn the user and mark the result as low confidence.
 2. IF the half-period scatter exceeds 2% OR the second PCA axis carries more than 30% of the angular-velocity variance, THEN THE SYSTEM SHALL emit a minor "phone twisting on its string" diagnostic.
-3. THE SYSTEM SHALL pass the result, diagnostics, budget and trace statistics to the Physics Oracle.
+3. IF the relative uncertainty u(g) / |g| exceeds 20%, THEN THE SYSTEM SHALL pass the result to the Physics Oracle which SHALL return the **"Too uncertain to judge"** verdict (never a pass) with actionable guidance (e.g. tie the string to a fixed point, swing gently, record longer).
+4. THE SYSTEM SHALL pass the result, diagnostics, budget and trace statistics to the Physics Oracle.
 
 ### Requirement 7 — Notebook
 
