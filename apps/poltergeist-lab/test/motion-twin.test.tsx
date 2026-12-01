@@ -1,7 +1,9 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import fc from "fast-check";
 import { renderToStaticMarkup } from "react-dom/server";
-import { detectCrossings } from "seance-core";
+import { detectCrossings, decodeTrace } from "seance-core";
 import { pendulumTwin } from "../src/experiments/pendulum-g/twin.js";
 import { freeFallTwin } from "../src/experiments/free-fall/twin.js";
 import { spinTwin } from "../src/experiments/spin-find-chip/twin.js";
@@ -197,5 +199,62 @@ describe("Motion Twin — Phase 1 (pendulum-g + renderer)", () => {
     const speedTrack = gateSpeedTwin.reconstruct({ "camera.gate": twoGateFrames }, { distance: 0.2 });
     expect(speedTrack.hasMotion).toBe(true);
     expect(speedTrack.events).toEqual([250, 450]);
+  });
+
+  it("P-TWIN-6b: all 9 experiments in the lab have a registered twin and render", () => {
+    const allIds = [
+      "pendulum-g",
+      "free-fall",
+      "spin-find-chip",
+      "gate-period",
+      "gate-rpm",
+      "gate-speed",
+      "board-modes",
+      "singing-ruler",
+      "coupled-pendulums",
+    ];
+    for (const id of allIds) {
+      expect(getTwinSpec(id)).toBeDefined();
+      const html = renderToStaticMarkup(
+        <MotionTwin experimentId={id} channels={{}} inputs={{}} />,
+      );
+      expect(html).toContain('data-testid="motion-twin"');
+    }
+  });
+
+  it("P-TWIN-7: every bundled trace in public/traces/ produces a valid track (non-empty when motion exists, honest refusal otherwise)", () => {
+    const tracesDir = path.resolve(import.meta.dirname, "../public/traces");
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(tracesDir, "bundled.json"), "utf8"),
+    ) as { traces: Array<{ id: string; file: string; experiment: string }> };
+
+    let withMotion = 0;
+    for (const entry of manifest.traces) {
+      const tracePath = path.join(tracesDir, `${entry.id}.seance`);
+      const raw = JSON.parse(fs.readFileSync(tracePath, "utf8"));
+      const decoded = decodeTrace(raw);
+      const spec = getTwinSpec(entry.experiment);
+      expect(spec, `Missing twin for ${entry.experiment}`).toBeDefined();
+
+      const channels: Record<string, Array<{ t: number; v: number[] }>> = {};
+      for (const ch of decoded.channels) {
+        channels[ch.id] = Array.from(ch.t, (t, i) => ({
+          t,
+          v: ch.data.map((axis) => axis[i] ?? 0),
+        }));
+      }
+      const numericInputs = Object.fromEntries(
+        Object.entries(decoded.inputs ?? {}).filter(([, v]) => typeof v === "number"),
+      ) as Record<string, number>;
+      const track = spec!.reconstruct(channels, numericInputs);
+      expect(track.summary).toBeTruthy();
+      if (track.hasMotion) {
+        expect(track.frames.length, `Empty track for ${entry.file}`).toBeGreaterThan(0);
+        withMotion++;
+      } else {
+        expect(track.refusalReason).toBeTruthy();
+      }
+    }
+    expect(withMotion).toBeGreaterThanOrEqual(4);
   });
 });

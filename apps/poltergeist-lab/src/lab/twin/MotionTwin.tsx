@@ -5,6 +5,8 @@ import { PendulumView } from "./views/PendulumView.js";
 import { FreeFallView } from "./views/FreeFallView.js";
 import { SpinView } from "./views/SpinView.js";
 import { GateView } from "./views/GateView.js";
+import { ModeShapeView } from "./views/ModeShapeView.js";
+import { CoupledView } from "./views/CoupledView.js";
 
 export interface MotionTwinProps {
   readonly experimentId: string;
@@ -225,6 +227,21 @@ export function MotionTwin({
           )}
           {(track.kind === "gate-period" || track.kind === "gate-rpm" || track.kind === "gate-speed") && (
             <GateView
+              track={track}
+              currentPose={currentPose}
+              modelPose={modelPose}
+              showModel={showModel}
+            />
+          )}
+          {(track.kind === "board-modes" || track.kind === "singing-ruler") && (
+            <ModeShapeView
+              track={track}
+              currentPose={currentPose}
+              showModel={showModel}
+            />
+          )}
+          {track.kind === "coupled-pendulums" && (
+            <CoupledView
               track={track}
               currentPose={currentPose}
               modelPose={modelPose}

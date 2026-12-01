@@ -18,8 +18,8 @@
   - [x] 3.3 Implement `experiments/gate-speed/twin.ts` (two-gate passage at exact `camera.gate` timestamps)
   - [x] 3.4 Build `GateView.tsx` and add gate timestamp exactness tests (`P-TWIN-4`)
 
-- [ ] 4. Mode shapes & coupled pendulums (`board-modes`, `singing-ruler`, `coupled-pendulums`)
-  - [ ] 4.1 Implement `experiments/board-modes/twin.ts` (mode shape at peak frequency, `slowed ×N`, theory ratio ticks)
-  - [ ] 4.2 Implement `experiments/singing-ruler/twin.ts` (cantilever mode shape at peak frequency, `slowed ×N`, theory ratio ticks)
-  - [ ] 4.3 Implement `experiments/coupled-pendulums/twin.ts` (measured pendulum + partner `"Model"` with `√(A_max² − A(t)²)`)
-  - [ ] 4.4 Build `ModeShapeView.tsx` and `CoupledView.tsx`, plus bundled-trace replay & full-registry tests (`P-TWIN-5`, `P-TWIN-6`, `P-TWIN-7`)
+- [x] 4. Mode shapes & coupled pendulums (`board-modes`, `singing-ruler`, `coupled-pendulums`)
+  - [x] 4.1 Implement `experiments/board-modes/twin.ts` (mode shape at peak frequency, `slowed ×N`, theory ratio ticks)
+  - [x] 4.2 Implement `experiments/singing-ruler/twin.ts` (cantilever mode shape at peak frequency, `slowed ×N`, theory ratio ticks)
+  - [x] 4.3 Implement `experiments/coupled-pendulums/twin.ts` (measured pendulum + partner `"Model"` with `√(A_max² − A(t)²)`)
+  - [x] 4.4 Build `ModeShapeView.tsx` and `CoupledView.tsx`, plus bundled-trace replay & full-registry tests (`P-TWIN-5`, `P-TWIN-6`, `P-TWIN-7`)
