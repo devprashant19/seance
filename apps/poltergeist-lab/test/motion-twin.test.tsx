@@ -1,9 +1,13 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import fc from "fast-check";
 import { renderToStaticMarkup } from "react-dom/server";
+import { detectCrossings } from "seance-core";
 import { pendulumTwin } from "../src/experiments/pendulum-g/twin.js";
 import { freeFallTwin } from "../src/experiments/free-fall/twin.js";
 import { spinTwin } from "../src/experiments/spin-find-chip/twin.js";
+import { gatePeriodTwin } from "../src/experiments/gate-period/twin.js";
+import { gateRpmTwin } from "../src/experiments/gate-rpm/twin.js";
+import { gateSpeedTwin } from "../src/experiments/gate-speed/twin.js";
 import { MotionTwin } from "../src/lab/twin/MotionTwin.js";
 import { listTwinExperimentIds, getTwinSpec } from "../src/lab/twin/registry.js";
 
@@ -157,5 +161,41 @@ describe("Motion Twin — Phase 1 (pendulum-g + renderer)", () => {
       ),
       { seed: 888, numRuns: 15 },
     );
+  });
+
+  it("P-TWIN-4: gate trio crossings equal the input camera.gate event timestamps exactly", () => {
+    const spikeTs = [200, 1200, 2200, 3200];
+    const gateFrames = Array.from({ length: 120 }, (_, i) => {
+      const t = i * 33;
+      const isSpike = spikeTs.some((st) => Math.abs(t - st) < 17);
+      return { t, v: [isSpike ? 100 : 0, 0] };
+    });
+    const expectedTs = detectCrossings(
+      gateFrames.map((f) => ({ t: f.t, v: f.v[0] ?? 0 })),
+      0,
+      15,
+      2.5,
+    )
+      .filter((c) => c.direction === "enter")
+      .map((c) => c.t);
+
+    const periodTrack = gatePeriodTwin.reconstruct({ "camera.gate": gateFrames }, { length: 1.0 });
+    expect(periodTrack.hasMotion).toBe(true);
+    expect(periodTrack.events).toHaveLength(spikeTs.length);
+    expect(periodTrack.events).toEqual(expectedTs);
+
+    const rpmTrack = gateRpmTwin.reconstruct({ "camera.gate": gateFrames }, { spokes: 4 });
+    expect(rpmTrack.hasMotion).toBe(true);
+    expect(rpmTrack.events).toEqual(expectedTs);
+
+    const twoGateFrames = [
+      { t: 100, v: [0, 0] },
+      { t: 250, v: [80, 0] },
+      { t: 450, v: [0, 90] },
+      { t: 600, v: [0, 0] },
+    ];
+    const speedTrack = gateSpeedTwin.reconstruct({ "camera.gate": twoGateFrames }, { distance: 0.2 });
+    expect(speedTrack.hasMotion).toBe(true);
+    expect(speedTrack.events).toEqual([250, 450]);
   });
 });

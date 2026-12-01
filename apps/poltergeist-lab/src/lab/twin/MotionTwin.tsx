@@ -4,6 +4,7 @@ import { getTwinSpec } from "./registry.js";
 import { PendulumView } from "./views/PendulumView.js";
 import { FreeFallView } from "./views/FreeFallView.js";
 import { SpinView } from "./views/SpinView.js";
+import { GateView } from "./views/GateView.js";
 
 export interface MotionTwinProps {
   readonly experimentId: string;
@@ -216,6 +217,14 @@ export function MotionTwin({
           )}
           {track.kind === "spin" && (
             <SpinView
+              track={track}
+              currentPose={currentPose}
+              modelPose={modelPose}
+              showModel={showModel}
+            />
+          )}
+          {(track.kind === "gate-period" || track.kind === "gate-rpm" || track.kind === "gate-speed") && (
+            <GateView
               track={track}
               currentPose={currentPose}
               modelPose={modelPose}
