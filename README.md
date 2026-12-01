@@ -1,24 +1,41 @@
-# Séance: Ghost Ear Lab 👻
+# Séance: every phone is already a lab
 
-> **The phone lab you can see, hear and trust.**  
-> Any phone becomes a science instrument in five seconds. Blind students can run the whole experiment by ear. Every real measurement can become a test that keeps the software honest.
+> Turn any phone into a calibrated, uncertainty-aware physics instrument and spatial synth in five seconds—or replay real traces on a laptop with zero hardware.
 
 [![CI](https://github.com/devprashant19/seance/actions/workflows/ci.yml/badge.svg)](https://github.com/devprashant19/seance/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
-![Accessibility: Study Pending](https://img.shields.io/badge/Accessibility-Study%20Pending-yellow.svg)
+
+- **Live demo:** {{LIVE_URL}}
+- **Demo video:** {{VIDEO_URL}}
+- **How Kiro built it:** [`docs/KIRO-WRITEUP.md`](docs/KIRO-WRITEUP.md)
+
+## ⚡ Try it in 60 seconds
+
+1. Open **{{LIVE_URL}}** on your laptop.
+2. Scan the on-screen QR code with your phone's camera (or tap **Try Replay Mode** if you only have a laptop).
+3. Tilt and shake your phone to possess the 3D ghost avatar in real time.
+4. Open **Poltergeist Lab** (`/lab`) to run an experiment and get an honest Physics Oracle verdict, or open **Banshee Choir** (`/choir/`) to sing together with your phone's orientation and touch.
+
+## 💀 Skeleton Crew Architecture
+
+Built for **Kiroween 2026 (Skeleton Crew)** around **one shared core** and **two distinct applications**:
+
+- **Shared Core — [`packages/seance-core`](packages/seance-core):** Branded `Quantity<U>` SI units, `Spirit` lifecycle contracts, WebSocket phone-bridge transport + NTP clock sync, DSP (FFT, biquad filters, zero-crossing, photogates, modal analysis), and `.seance` v1 trace recording/replay.
+- **App 1 — [`apps/poltergeist-lab`](apps/poltergeist-lab):** Guided physics & engineering laboratory (`/lab`, `/hear`, `/bench`, `/array`, `/gate`, `/circle`, `/skeptic`, `/replay`) with uncertainty budgets, animated step-by-step demos, and an honest Physics Oracle.
+- **App 2 — [`apps/banshee-choir`](apps/banshee-choir):** Multi-device spatial Web Audio synthesizer (`/choir/`) where each phone becomes a singing voice with scale snapping, formant filters, and a bar-quantized Ghost Looper.
 
 ---
 
 ## 🌟 Key Highlights
 
-- **5-Second Zero-Install Setup**: Scan a QR code on your laptop screen. Your phone immediately connects over a lightweight WebSocket relay (`seance-relay`) and streams calibrated 60–100 Hz IMU sensor data.
-- **Ghost Ear (Accessibility Mode — Study Pending)**: An accessible laboratory where blind and low-vision learners measure gravity, acoustic stiffness, and rotational dynamics by ear using log-pitch sonification, tilt-scrubbing, Android haptics, and spoken results with expanded units.
-- **The Reality Loop**: Guided phone calibration rituals, automated device passports (`/bench`), and event-window extraction that turns real phone physical impacts into permanent regression tests.
-- **Smoked-Drum Recorder**: A tactile, extremum-preserving `<canvas>` seismograph strip chart that tracks raw physical signals at 60 fps without masking micro-peaks or sensor dropouts.
+- **5-Second Zero-Install Setup**: Scan a QR code on your laptop screen. Your phone connects over `seance-relay` and streams calibrated IMU sensor data.
+- **The Reality Loop**: Guided phone calibration rituals, device passports (`/bench`), and event-window extraction that turns real phone physical impacts into permanent regression tests.
+- **Smoked-Drum Recorder**: An extremum-preserving `<canvas>` seismograph strip chart that tracks raw physical signals at 60 fps without masking micro-peaks or dropouts.
 - **Spirit Array**: Synchronize 2 to 6 phones on a plank or coupled pendulum to measure modal resonance shapes, beat frequencies, and strict clock skew uncertainty bounds ($\Delta t_{skew} \ge \frac{1}{2}\min(RTT)$).
-- **Apparition Gate**: A contactless optical photogate and stroboscopic tachometer running **100% laptop-only** with your webcam. Detects pendulum periods, roll speeds, and flags Nyquist aliasing.
-- **Séance Circle (Classroom Mode)**: One or two phones serve an entire classroom. Live team dot plots with error bars, inverse-variance weighted consensus ($1/\sigma^2$), and non-censored outlier detection ($|x - \text{med}| > 3\cdot\text{MAD}$).
-- **Skeptic's Séance**: A critical-thinking environmental audit inspecting 1–20 Hz infrasound and rolling-shutter mains light flicker, guarded by an automated `ClaimGuard` blocking pseudoscience.
+- **Apparition Gate**: A contactless optical photogate and stroboscopic tachometer running laptop-only with your webcam, flagging Nyquist aliasing.
+- **Séance Circle (Classroom Mode)**: Team dot plots with error bars, inverse-variance weighted consensus ($1/\sigma^2$), and non-censored outlier detection ($|x - \text{med}| > 3\cdot\text{MAD}$).
+- **Skeptic's Séance**: Environmental audit inspecting 1–20 Hz infrasound and rolling-shutter mains light flicker, guarded by `ClaimGuard`.
+- **Ghost Ear (Accessibility Mode — Study Pending)**: Run gravity, acoustic stiffness, and rotational dynamics experiments by ear using log-pitch sonification, tilt-scrubbing, haptics, and spoken results with expanded units. Formal participant study pending.
 
 ---
 
