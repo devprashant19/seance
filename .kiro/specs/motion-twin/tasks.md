@@ -7,10 +7,10 @@
   - [x] 1.4 Wire `MotionTwin` beside `<LiveChart>` in `ExperimentRunner.tsx`
   - [x] 1.5 Add `pendulum-g` PBT (`P-TWIN-1`) and `MotionTwin` render/determinism tests
 
-- [ ] 2. `free-fall` and `spin-find-chip`
-  - [ ] 2.1 Implement `experiments/free-fall/twin.ts` (reusing `|a| ≈ 0` window detection, impact flash, `g = 9.81` ghost) and `FreeFallView.tsx`
-  - [ ] 2.2 Implement `experiments/spin-find-chip/twin.ts` (`∫ω_z dt`, `r = a_c / ω²`, `"No spin detected"` refusal) and `SpinView.tsx`
-  - [ ] 2.3 Add `free-fall` (`P-TWIN-2`) and `spin-find-chip` (`P-TWIN-3`) PBTs
+- [x] 2. `free-fall` and `spin-find-chip`
+  - [x] 2.1 Implement `experiments/free-fall/twin.ts` (reusing `|a| ≈ 0` window detection, impact flash, `g = 9.81` ghost) and `FreeFallView.tsx`
+  - [x] 2.2 Implement `experiments/spin-find-chip/twin.ts` (`∫ω_z dt`, `r = a_c / ω²`, `"No spin detected"` refusal) and `SpinView.tsx`
+  - [x] 2.3 Add `free-fall` (`P-TWIN-2`) and `spin-find-chip` (`P-TWIN-3`) PBTs
 
 - [ ] 3. Optical gate trio (`gate-period`, `gate-rpm`, `gate-speed`)
   - [ ] 3.1 Implement `experiments/gate-period/twin.ts` (beam crossings at exact `camera.gate` timestamps)

@@ -2,6 +2,8 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import fc from "fast-check";
 import { renderToStaticMarkup } from "react-dom/server";
 import { pendulumTwin } from "../src/experiments/pendulum-g/twin.js";
+import { freeFallTwin } from "../src/experiments/free-fall/twin.js";
+import { spinTwin } from "../src/experiments/spin-find-chip/twin.js";
 import { MotionTwin } from "../src/lab/twin/MotionTwin.js";
 import { listTwinExperimentIds, getTwinSpec } from "../src/lab/twin/registry.js";
 
@@ -92,5 +94,68 @@ describe("Motion Twin — Phase 1 (pendulum-g + renderer)", () => {
       <MotionTwin experimentId="pendulum-g" channels={{ gyro }} inputs={{ length: 0.6 }} />,
     );
     expect(reducedHtml).toContain('data-testid="motion-twin-reduced"');
+  });
+
+  it("P-TWIN-2: free-fall drop of height h gives landing time √(2h/g) ± one sample", () => {
+    fc.assert(
+      fc.property(
+        fc.double({ min: 0.25, max: 2.0, noNaN: true, noDefaultInfinity: true }),
+        (hM) => {
+          const g = 9.80665;
+          const dtMs = 5; // 200 Hz
+          const fallMs = Math.sqrt((2 * hM) / g) * 1000;
+          const tStart = 200;
+          const tEnd = tStart + fallMs;
+          const accel = Array.from({ length: 240 }, (_, i) => {
+            const t = i * dtMs;
+            const inFall = t >= tStart && t <= tEnd;
+            const isImpact = t > tEnd && t <= tEnd + 30;
+            return { t, v: [0, 0, inFall ? 0.1 : isImpact ? 25 : g] };
+          });
+
+          const track = freeFallTwin.reconstruct({ accelG: accel }, {});
+          expect(track.hasMotion).toBe(true);
+          const estTimeS = Number(track.meta?.fallTimeS ?? 0);
+          const expectedS = Math.sqrt((2 * hM) / g);
+          expect(Math.abs(estTimeS - expectedS)).toBeLessThanOrEqual(dtMs / 1000 + 1e-6);
+        },
+      ),
+      { seed: 777, numRuns: 20 },
+    );
+  });
+
+  it("P-TWIN-3: spin recovers r = a_c/ω² within tolerance; still/empty trace never produces motion or radius", () => {
+    // Still & empty never produce motion or radius
+    expect(spinTwin.reconstruct({}, {}).hasMotion).toBe(false);
+    const still = Array.from({ length: 150 }, (_, i) => ({ t: i * 10, v: [0, 0, 0] }));
+    const stillTrack = spinTwin.reconstruct({ gyro: still, accelG: still }, {});
+    expect(stillTrack.hasMotion).toBe(false);
+    expect(stillTrack.refusalReason).toBe("No spin detected");
+
+    fc.assert(
+      fc.property(
+        fc.double({ min: 0.005, max: 0.035, noNaN: true, noDefaultInfinity: true }),
+        fc.double({ min: 8, max: 18, noNaN: true, noDefaultInfinity: true }),
+        (rTrue, omega) => {
+          const dtMs = 10; // 100 Hz
+          const n = 220; // 2.2 s > MIN_SAMPLES
+          const gyro = Array.from({ length: n }, (_, i) => ({
+            t: i * dtMs,
+            v: [0, 0, omega + 0.001 * Math.sin(i * 0.7)],
+          }));
+          // Centripetal acceleration a_c = -omega^2 * rx on x-axis
+          const accelG = Array.from({ length: n }, (_, i) => ({
+            t: i * dtMs,
+            v: [-(omega * omega) * rTrue, 0, 9.81],
+          }));
+
+          const track = spinTwin.reconstruct({ gyro, accelG }, {});
+          expect(track.hasMotion).toBe(true);
+          const rEst = Number(track.meta?.chipRadiusM ?? 0);
+          expect(Math.abs(rEst - rTrue)).toBeLessThan(0.004);
+        },
+      ),
+      { seed: 888, numRuns: 15 },
+    );
   });
 });

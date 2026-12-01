@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import type { TwinChannels, TwinPose } from "./types.js";
 import { getTwinSpec } from "./registry.js";
 import { PendulumView } from "./views/PendulumView.js";
+import { FreeFallView } from "./views/FreeFallView.js";
+import { SpinView } from "./views/SpinView.js";
 
 export interface MotionTwinProps {
   readonly experimentId: string;
@@ -201,6 +203,23 @@ export function MotionTwin({
               modelPose={modelPose}
               showModel={showModel}
               currentIndex={currentIndex}
+            />
+          )}
+          {track.kind === "free-fall" && (
+            <FreeFallView
+              track={track}
+              currentPose={currentPose}
+              modelPose={modelPose}
+              showModel={showModel}
+              currentIndex={currentIndex}
+            />
+          )}
+          {track.kind === "spin" && (
+            <SpinView
+              track={track}
+              currentPose={currentPose}
+              modelPose={modelPose}
+              showModel={showModel}
             />
           )}
         </div>
