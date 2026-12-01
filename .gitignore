@@ -37,3 +37,6 @@ Seance_Implementation_Plan
 
 # film working folder (specs, media, renders)
 /video/
+
+# Local trusted dev TLS certs (mkcert / self-installed)
+.certs/
