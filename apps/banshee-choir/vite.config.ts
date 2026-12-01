@@ -47,5 +47,27 @@ export default defineConfig(({ command, mode }) => {
         "/relay": { target: RELAY_TARGET, ws: true, rewrite: (p: string) => p.replace(/^\/relay/, "") },
       },
     },
+    build: {
+      outDir: "dist",
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes("node_modules/three")) return "three";
+            if (
+              id.includes("node_modules/react-router") ||
+              id.includes("node_modules/@remix-run")
+            ) {
+              return "router";
+            }
+            if (
+              id.includes("node_modules/react") ||
+              id.includes("node_modules/react-dom")
+            ) {
+              return "react";
+            }
+          },
+        },
+      },
+    },
   };
 });

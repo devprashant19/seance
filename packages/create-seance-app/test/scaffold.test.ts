@@ -32,7 +32,7 @@ describe("parseArgs", () => {
     const opts = parseArgs(["node", "cli.js", "my-lab"]);
     expect(opts.dir).toBe("my-lab");
     expect(opts.template).toBe("lab");
-    expect(opts.relay).toBe("ws://localhost:8787");
+    expect(opts.relay).toBe("ws://localhost:4000");
     expect(opts.force).toBe(false);
   });
 

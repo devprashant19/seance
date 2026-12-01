@@ -58,6 +58,7 @@ export function App() {
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/home" element={<HomePage />} />
           <Route path="/session" element={<Landing />} />
           <Route path="/join/:code" element={<Join />} />
           <Route path="/possession/:code" element={<Possession />} />
@@ -70,6 +71,7 @@ export function App() {
           <Route path="/gate" element={<GateRoute />} />
           <Route path="/circle" element={<CircleRoute />} />
           <Route path="/skeptic" element={<SkepticRoute />} />
+          <Route path="*" element={<HomePage />} />
         </Routes>
       </Suspense>
       </LiveRoomProvider>

@@ -24,7 +24,7 @@ export function parseArgs(argv: readonly string[]): Options {
   const args = argv.slice(2);
   let dir = "";
   let template = "lab";
-  let relay = "ws://localhost:8787";
+  let relay = "ws://localhost:4000";
   let force = false;
 
   for (let i = 0; i < args.length; i++) {

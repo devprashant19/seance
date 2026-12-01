@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createTraceId, type GhostTrace, computeTimingStats } from "seance-core";
+import { decodeBatch } from "seance-core/transports/phone-bridge";
 
 export interface RecordTraceInput {
   spiritId: string;
@@ -18,7 +19,7 @@ export interface RecordTraceResult {
 }
 
 export async function recordTrace(input: RecordTraceInput): Promise<RecordTraceResult> {
-  const relayUrl = process.env["SEANCE_RELAY_URL"] ?? "ws://localhost:8787";
+  const relayUrl = process.env["SEANCE_RELAY_URL"] ?? "ws://localhost:4000";
   const room = process.env["SEANCE_ROOM"] ?? "DEV1";
   const key = process.env["SEANCE_OBSERVER_KEY"] ?? "dev-only-not-a-secret";
 
@@ -43,19 +44,31 @@ export async function recordTrace(input: RecordTraceInput): Promise<RecordTraceR
           version: 1,
           role: "observer",
           roomCode: room,
-          key,
+          resumeToken: key,
         }));
       });
 
       ws.on("message", (data: Buffer) => {
         try {
           const msg = JSON.parse(data.toString());
-          if (msg.type === "batch" && msg.spiritId === input.spiritId) {
-            const channels = msg.channels as Record<string, Array<{ t: number; v: number[] }>>;
-            for (const [, samples] of Object.entries(channels)) {
-              for (const s of samples) {
-                timestamps.push(s.t);
-                accelData.push(s.v);
+          const senderId = msg.peerId ?? msg.spiritId;
+          if (msg.type === "batch" && senderId === input.spiritId) {
+            if (msg.payload) {
+              const decoded = decodeBatch(msg.payload);
+              const accel = decoded.channels["accel"] ?? decoded.channels["accelG"];
+              if (accel) {
+                for (let i = 0; i < accel.t.length; i++) {
+                  timestamps.push(accel.t[i]!);
+                  accelData.push(accel.values.map((axis) => axis[i] ?? 0));
+                }
+              }
+            } else if (msg.channels) {
+              const channels = msg.channels as Record<string, Array<{ t: number; v: number[] }>>;
+              for (const [, samples] of Object.entries(channels)) {
+                for (const s of samples) {
+                  timestamps.push(s.t);
+                  accelData.push(s.v);
+                }
               }
             }
           }

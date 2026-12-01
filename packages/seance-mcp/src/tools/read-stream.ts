@@ -1,6 +1,4 @@
-const RELAY_URL = process.env["SEANCE_RELAY_URL"] ?? "ws://localhost:8787";
-const ROOM = process.env["SEANCE_ROOM"] ?? "DEV1";
-const KEY = process.env["SEANCE_OBSERVER_KEY"] ?? "dev-only-not-a-secret";
+import { decodeBatch } from "seance-core/transports/phone-bridge";
 
 export interface ReadStreamInput {
   spiritId: string;
@@ -31,6 +29,10 @@ const CHANNEL_UNITS: Record<string, string> = {
 };
 
 export async function readStream(input: ReadStreamInput): Promise<ReadStreamResult> {
+  const relayUrl = process.env["SEANCE_RELAY_URL"] ?? "ws://localhost:4000";
+  const room = process.env["SEANCE_ROOM"] ?? "DEV1";
+  const key = process.env["SEANCE_OBSERVER_KEY"] ?? "dev-only-not-a-secret";
+
   const duration = input.durationSeconds ?? 3;
   const maxPoints = input.maxPoints ?? 300;
   const unit = CHANNEL_UNITS[input.channel] ?? "unknown";
@@ -44,24 +46,38 @@ export async function readStream(input: ReadStreamInput): Promise<ReadStreamResu
       const startTime = Date.now();
 
       try {
-        const ws = new WebSocket(RELAY_URL);
+        const ws = new WebSocket(relayUrl);
 
         ws.on("open", () => {
           ws.send(JSON.stringify({
             type: "hello", version: 1, role: "observer",
-            roomCode: ROOM, key: KEY,
+            roomCode: room, resumeToken: key,
           }));
         });
 
         ws.on("message", (data: Buffer) => {
           try {
             const msg = JSON.parse(data.toString());
-            if (msg.type === "batch" && msg.spiritId === input.spiritId) {
-              const channels = msg.channels as Record<string, Array<{ t: number; v: number[] }>>;
-              const ch = channels[input.channel];
-              if (ch) {
-                for (const s of ch) {
-                  points.push({ t: s.t, values: s.v });
+            const senderId = msg.peerId ?? msg.spiritId;
+            if (msg.type === "batch" && senderId === input.spiritId) {
+              if (msg.payload) {
+                const decoded = decodeBatch(msg.payload);
+                const ch = decoded.channels[input.channel];
+                if (ch) {
+                  for (let i = 0; i < ch.t.length; i++) {
+                    points.push({
+                      t: ch.t[i]!,
+                      values: ch.values.map((axis) => axis[i] ?? 0),
+                    });
+                  }
+                }
+              } else if (msg.channels) {
+                const channels = msg.channels as Record<string, Array<{ t: number; v: number[] }>>;
+                const ch = channels[input.channel];
+                if (ch) {
+                  for (const s of ch) {
+                    points.push({ t: s.t, values: s.v });
+                  }
                 }
               }
             }
