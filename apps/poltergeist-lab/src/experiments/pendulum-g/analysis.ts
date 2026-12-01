@@ -34,7 +34,7 @@ function resample(samples: readonly TimeSample[], targetHz: number): TimeSample[
   return result;
 }
 
-function dominantAxis(samples: readonly TimeSample[]): number {
+export function dominantAxis(samples: readonly TimeSample[]): number {
   const variances = [0, 0, 0];
   const means = [0, 0, 0];
   for (const s of samples) {

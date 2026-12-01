@@ -4,6 +4,7 @@ import { judge } from "../oracle/judge.js";
 import type { Verdict, TraceStats, BudgetTerm, ExperimentResult } from "../oracle/types.js";
 import { InputsForm } from "./InputsForm.js";
 import { LiveChart } from "./LiveChart.js";
+import { MotionTwin } from "./twin/MotionTwin.js";
 import { OraclePanel } from "./OraclePanel.js";
 import { UncertaintyBudget } from "./UncertaintyBudget.js";
 import { ExportMenu } from "./ExportMenu.js";
@@ -428,7 +429,30 @@ export function ExperimentRunner({
               background: "#ff00ff", borderRadius: 3, transition: "width 0.1s",
             }} />
           </div>
-          <LiveChart data={chartData} label="signal" unit="SI" />
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
+              gap: 16,
+              alignItems: "start",
+              textAlign: "left",
+            }}
+          >
+            <div style={{ minWidth: 0 }}>
+              <LiveChart data={chartData} label="signal" unit="SI" />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <MotionTwin
+                experimentId={experiment.id}
+                channels={Object.fromEntries(
+                  [...channelsRef.current.entries()].map(([id, ch]) => [id, ch.samples]),
+                )}
+                inputs={inputs}
+                playing={replay ? replay.playState === "playing" : true}
+                progress={replay ? progress : undefined}
+              />
+            </div>
+          </div>
         </div>
       )}
 
@@ -461,6 +485,14 @@ export function ExperimentRunner({
       {state === "RESULT" && verdict && (
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <OraclePanel verdict={verdict} result={expResult} />
+          <MotionTwin
+            experimentId={experiment.id}
+            channels={Object.fromEntries(
+              [...channelsRef.current.entries()].map(([id, ch]) => [id, ch.samples]),
+            )}
+            inputs={inputs}
+            result={expResult}
+          />
           {expResult && expStats && (
             <button onClick={() => {
               const facts = {

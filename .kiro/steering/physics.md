@@ -34,6 +34,10 @@ fileMatchPattern: ["apps/poltergeist-lab/src/experiments/**", "packages/seance-c
 - Standard gravity 9.80665 m/s² (display 9.81); local g via the international gravity formula only if the user enters latitude/altitude.
 - Material properties: typical handbook values with ranges; cite the source in the notebook.
 
+## Motion Twin
+- Every Motion Twin (`src/experiments/<id>/twin.ts`) is pure and deterministic and must be labelled `"Reconstructed from your <sensor>"` (or `"Model"` for the theory ghost).
+- Never animate motion the sensor data cannot support: with no data or no detected motion, keep the twin still and show the experiment's own refusal message; slowed-down animations must show `"slowed ×N"`.
+
 ## Tests
 - Property tests use fast-check with fixed seeds in CI; failing seeds get pasted into the test as regression cases.
 - Replay tests generated from `fixtures/traces/*.seance` (hook H2) must not be edited by hand except to fix the import path; regenerate instead.
