@@ -122,6 +122,8 @@ The repository currently runs **59 `fc.assert` properties** across `packages/` a
 
 **Real edge cases caught (`docs/dev-log.md`):** After a real phone spin test exposed a fake `"0.00 % error · Newton approves"` pass (caused by `0 ± 0` placeholder references and self-referential `reference = measured` bugs), `honest-results.test.ts`, `skeptic.property.test.ts`, and `oracle.property.test.ts` were added so `null` references, zero-vs-zero comparisons, and `> 20%` relative uncertainties can never silently pass again.
 
+**Motion Twin spec → tasks → property-test flow:** For Motion Twin, we authored `.kiro/specs/motion-twin/` (`requirements.md`, `design.md`, `tasks.md`) and updated `.kiro/steering/physics.md` before writing `src/experiments/<id>/twin.ts`. Implementing `pendulum-g`, `free-fall`, `spin-find-chip`, the gate trio, `board-modes`, `singing-ruler`, and `coupled-pendulums` added 8 tests in `apps/poltergeist-lab/test/motion-twin.test.tsx` (including `fast-check` properties `P-TWIN-1` through `P-TWIN-7`)—raising the suite to **62 test files / 412 tests**—and `P-TWIN-7` caught that the bundled synthetic spin trace has `max(|ω_z|) = 0.0018 rad/s`, confirming `spinTwin` stays still with `"No spin detected"` rather than faking motion.
+
 ---
 
 ## 8. Kiro Powers (`power/`)

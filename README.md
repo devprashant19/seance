@@ -35,7 +35,8 @@ Built for **Kiroween 2026 (Skeleton Crew)** around **one shared core** and **two
 - **Apparition Gate**: A contactless optical photogate and stroboscopic tachometer running laptop-only with your webcam, flagging Nyquist aliasing.
 - **Séance Circle (Classroom Mode)**: Team dot plots with error bars, inverse-variance weighted consensus ($1/\sigma^2$), and non-censored outlier detection ($|x - \text{med}| > 3\cdot\text{MAD}$).
 - **Skeptic's Séance**: Environmental audit inspecting 1–20 Hz infrasound and rolling-shutter mains light flicker, guarded by `ClaimGuard`.
-- **Ghost Ear (Accessibility Mode — Study Pending)**: Run gravity, acoustic stiffness, and rotational dynamics experiments by ear using log-pitch sonification, tilt-scrubbing, haptics, and spoken results with expanded units. Formal participant study pending.
+- **Ghost Ear (listen to your experiment)**: Run gravity, acoustic stiffness and rotational-dynamics experiments by ear: log-pitch sonification, tilt-to-scrub, haptics, and spoken results with expanded units ("9.81 plus or minus 0.04 metres per second squared"). Designed with blind and low-vision learners in mind; see [Accessibility](#-accessibility) for what is and isn't tested yet.
+- **Motion Twin**: Side-by-side physical reconstruction (`"Reconstructed from your <sensor>"`) beside the live chart with a toggleable `"Model"` theory ghost and honest refusal states across all 9 experiments.
 
 ---
 
@@ -152,14 +153,15 @@ Séance makes adding new physics experiments declarative:
 
 ---
 
-## ♿ Accessibility Statement
+## ♿ Accessibility
 
-The **Ghost Ear** accessible laboratory was designed in alignment with empirical co-design principles for blind and low-vision learners:
-- **Zero Visual Dependence**: Every phase of an experiment (readiness, start, peaks, impact, and completion) is rendered through distinct acoustic earcons and log-frequency pitches.
-- **Tilt-to-Scrub**: Users tilt the phone backwards and forwards to scrub across time and hear turning points.
-- **Spoken Uncertainties**: Quantities are articulated using standard speech synthesis with expanded units (`"9.81 plus or minus 0.04 meters per second squared"`).
-- **Darkroom Mode**: High-contrast, pure-black theme with zero extraneous glare for light-sensitive or low-vision users.
-- **Empirical Study Protocol**: Documented in [`docs/studies/ghost-ear-study.md`](docs/studies/ghost-ear-study.md) and [`docs/evidence/study-summary.md`](docs/evidence/study-summary.md).
+**Ghost Ear** is designed so an experiment can be run without looking at the screen:
+- **Audio for every phase**: readiness, start, peaks, impact and completion each have their own earcon and log-frequency pitch.
+- **Tilt-to-scrub**: tilt the phone to move through the recording and hear its turning points.
+- **Spoken results with uncertainty**: quantities are read out with expanded units, including "Too uncertain to judge" when the error bar is too wide.
+- **Darkroom mode**: a high-contrast, pure-black theme.
+
+**Tested:** the sonification and speech logic is covered by unit and property-based tests. **Not yet tested:** Ghost Ear has not been evaluated with blind or low-vision users. The study protocol is ready in [`docs/studies/ghost-ear-study.md`](docs/studies/ghost-ear-study.md), and we make no accessibility-outcome or certification claim until it runs.
 
 ---
 
@@ -174,4 +176,4 @@ The **Ghost Ear** accessible laboratory was designed in alignment with empirical
 
 ## 👥 Contributors & Acknowledgements
 
-Created for Kiroween 2026 by the **Skeleton Crew**. Built with Vite, React, Vitest, Fast-Check, and the Model Context Protocol (MCP).
+Created for **Kiroween 2026** (category: **Skeleton Crew**). Built with Vite, React, Vitest, Fast-Check, and the Model Context Protocol (MCP).

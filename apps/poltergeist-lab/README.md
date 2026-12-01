@@ -9,6 +9,14 @@ Guided physics and engineering laboratory powered by smartphone sensors, laptop 
 - **DSP & Stats:** Period detection, resampling, FFT, biquad filtering, photogate edge timing, modal array skew bounds, and classroom inverse-variance consensus all come from `seance-core`.
 - **Oracle:** `src/oracle/judge.ts` evaluates every result with z-scores, confidence checks, and a 20% relative-uncertainty ceiling (`"Too uncertain to judge"`).
 
+## Motion Twin
+
+`src/lab/twin/MotionTwin.tsx` renders a pure, deterministic physical reconstruction (`src/experiments/<id>/twin.ts`) beside `<LiveChart>` during both live recording and `.seance` replay, with a toggleable `"Model"` theory ghost:
+
+- **Honest labeling & refusal:** Measured views are labelled `"Reconstructed from your <sensor>"` (or `"slowed ×N"` for high-frequency modes). When data is missing or no motion is detected (e.g. `"No spin detected"`), the twin stays still.
+- **9/9 experiments supported:** `pendulum-g` (drift-removed `∫ω dt` + phase-aligned cosine ghost), `free-fall` (`|a| ≈ 0` window + impact flash + `g = 9.81` ghost), `spin-find-chip` (`∫ω_z dt` + `r = a_c/ω²` dot), optical gate trio (`gate-period`, `gate-rpm`, `gate-speed` at exact `camera.gate` timestamps), `board-modes`, `singing-ruler`, and `coupled-pendulums` (`√(A_max² − A(t)²)` partner model).
+- **Accessibility:** Honors `prefers-reduced-motion` with a static trajectory summary and exposes an `aria-live="polite"` motion description.
+
 ## Run locally
 
 ```bash
