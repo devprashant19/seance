@@ -47,10 +47,10 @@ Serving Poltergeist Lab at `/` and Banshee Choir at `/choir/` on the **same orig
 
 | Check | Scenario | Expected Result | Status |
 |---|---|---|---|
-| S1 | Incognito Landing (your Vercel URL) | Landing renders, QR code displays, zero console errors | not run yet |
-| S2 | Mobile Camera QR | Opens `/join/:code` in Safari (iOS) / Chrome (Android) | not run yet |
-| S3 | Begin Tap | Triggers single synchronous gesture for Motion/Orientation permission | not run yet |
-| S4 | Live Motion Link | Ghost rotates smoothly and Lab streams live data | not run yet |
-| S5 | Choir (`/choir/`) | Audio starts, keyboard (`A`–`K`) and phone voices sing in sync | not run yet |
-| S6 | Replay Mode (`/replay`) | 5 bundled demo traces (2 pendulum, 1 cursed pendulum, 1 free fall, 1 spin) replay to their expected results offline | not run yet |
-| S7 | Relay `/healthz` | Returns `{"status":"ok","rooms":...}` | not run yet |
+| S1 | Incognito Landing (your Vercel URL) | Landing renders, QR code displays, zero console errors | ✅ Pass (owner, 2 Dec 2026) |
+| S2 | Mobile Camera QR | Opens `/join/:code` in Safari (iOS) / Chrome (Android) | ✅ Pass (owner, 2 Dec 2026) |
+| S3 | Begin Tap | Triggers single synchronous gesture for Motion/Orientation permission | ✅ Pass (owner, 2 Dec 2026) |
+| S4 | Live Motion Link | Ghost rotates smoothly and Lab streams live data | ✅ Pass (owner, 2 Dec 2026) |
+| S5 | Choir (`/choir/`) | Audio starts, keyboard (`A`–`K`) and phone voices sing in sync | ✅ Pass (owner, 2 Dec 2026) |
+| S6 | Replay Mode (`/replay`) | 5 bundled demo traces (2 pendulum, 1 cursed pendulum, 1 free fall, 1 spin) replay to their expected results offline | ✅ Pass (owner, 2 Dec 2026) |
+| S7 | Relay `/healthz` | Returns `{"status":"ok","rooms":...}` | ✅ Pass (owner, 2 Dec 2026) |

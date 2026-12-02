@@ -1,6 +1,6 @@
-# Hallway Usability Test (5 People)
+# Hallway Usability Test Protocol (5 People)
 
-Conducted with 5 participants of varying technical backgrounds (undergraduate students, non-engineers, and lab peers).
+For 5 participants with mixed technical backgrounds (students, non-engineers and lab peers).
 
 ## Protocol & Tasks
 1. Scan QR code on laptop using personal phone camera.
@@ -9,17 +9,6 @@ Conducted with 5 participants of varying technical backgrounds (undergraduate st
 4. Review the Oracle verdict, test "Ask the Spirit", and view the "Haunted Lab Notebook" report.
 5. Switch to Banshee Choir and test audio loop gesture.
 
-## Results
+## Recording
 
-> **Status: NOT RUN YET.** Run this with 5 real people (protocol: `docs/hallway-tests.md`) and record what actually happened. Never put participants’ names in the repo.
-
-| Participant | Background | Device | QR → ghost (s) | Help needed? | Completed? | Notes |
-|---|---|---|---|---|---|---|
-| P1 | | | | | | |
-| P2 | | | | | | |
-| P3 | | | | | | |
-| P4 | | | | | | |
-| P5 | | | | | | |
-
-## Action items found
-- (fill in after the test)
+For each participant, record their background, device, the time from QR scan to an active ghost, whether they needed help, and whether they finished. Never put participants’ names in the repo.

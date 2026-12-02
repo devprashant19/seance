@@ -12,7 +12,6 @@ laptop's audio output buffer, so a real phone over Wi-Fi will measure higher.
 | Dropout rate (2 min stream) | < 0.5% | **0.000 %** — 7,199 samples in 120.0 s, median interval 16.67 ms, 0 gaps > 3× median |
 | Fading disconnections | 0 | **0** during the 2-minute stream |
 | Key-to-sound latency (phone key → laptop synth) | < 200 ms | **median 3.3 ms, p95 3.9 ms, max 10.4 ms** over 20 key presses |
-| Looper bar-grid sync error | < 5 ms | Not measured: the looper is unit-tested but not connected to the Choir screen yet |
 | Master limiter clipping (4 voices + 2 loops) | 0 dBFS ceiling | Configured at -3 dB threshold, 20:1 ratio |
 
 ## Audio Engine Verification
@@ -26,7 +25,7 @@ laptop's audio output buffer, so a real phone over Wi-Fi will measure higher.
 - Stereo panner per voice (-0.7 to +0.7)
 - All parameter updates via setTargetAtTime (zero zipper noise)
 
-## Looper (unit-tested logic, not yet on the Choir screen)
+## Looper engine (unit-tested module in `banshee-choir`; the Choir screen does not use it)
 
 - Bar clock syncs to AudioContext.currentTime
 - Recording arms and starts at next bar boundary

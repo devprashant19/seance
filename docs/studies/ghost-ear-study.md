@@ -54,6 +54,6 @@
 
 ---
 
-## 5. Study Execution Status
-- **Status:** Protocol and verification harness completed; empirical participant trials pending.
-- **Data Policy:** No participant measurements, pilot scores, or usability ratings are claimed until formal trials are conducted under ethical consent.
+## 5. Scope and Data Policy
+- **Scope:** This document is the protocol and its verification harness. It reports no participant results.
+- **Data Policy:** Participant measurements, scores and ratings are published only from consented sessions.

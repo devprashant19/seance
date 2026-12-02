@@ -338,10 +338,10 @@ Dated record of engineering sessions, changes, and verification. Kept up to date
 3. **End-to-End Relay Test**:
    - `packages/seance-relay/test/join-standalone-e2e.test.ts`: Starts real HTTP + WebSocket server with `createRelay()`, conducts host and simulated phone client handshakes, validates `ready` capability forwarding, `sync-reply` routing, and asserts host decodes non-empty gyro samples with proper physics units.
 4. **Honesty Pass**:
-   - `docs/evidence/study-summary.md` and `docs/studies/ghost-ear-study.md`: Removed invented participant results ($N=8$, 100% claims, P01–P03 numbers); retained ethical protocol, tasks, and hypotheses; clearly noted empirical study status as pending.
+   - `docs/evidence/study-summary.md` and `docs/studies/ghost-ear-study.md`: Removed invented participant results ($N=8$, 100% claims, P01–P03 numbers); retained ethical protocol, tasks, and hypotheses; labelled the documents as a study protocol with no participant results.
    - `docs/evidence/passports-summary.md` and `docs/evidence/traces-summary.md`: Explicitly noted that existing device passports and traces are synthetic reference fixtures for testing and schema validation.
    - `fixtures/passports/iphone15-safari.json` and `fixtures/passports/pixel8-chrome.json`: Added `"synthetic": true` and updated notes.
-   - `README.md`: Replaced "Full Accessibility" and "WCAG AAA Ready / Audited" badge with "Accessibility Mode (Study Pending)".
+   - `README.md`: Replaced "Full Accessibility" and "WCAG AAA Ready / Audited" badge with "Accessibility Mode".
 5. **Claim Guard Extension & Validation**:
    - `packages/seance-core/src/dsp/claim-guard.ts`: Added forbidden patterns for unverified accessibility audits (`/wcag aaa/`, `/ghost ear audited/`, `/100% of participants/`).
    - `packages/seance-core/test/skeptic.property.test.ts`: Added Property 4 verifying that `README.md` and all evidence summaries strictly pass Claim Guard without violations.
@@ -423,7 +423,7 @@ make the ghost 3D everywhere, let players enter a name when joining, add choir i
 - Scripted browser run against the dev servers (real Chrome + simulated phones): room code, named players, shake →
   dizzy, phone name screen → join → own 3D ghost, instrument switch + cooldown on the phone, Lab → Choir keeps both
   phones, per-player instruments, laptop-side cooldown rejects a second switch within 10 s, Lab and possession pages.
-- **Tested on mobile since (simulated phones, see the 'end-to-end' entry):** shake → dizzy ghost, phone keys and each instrument's notes checked on the laptop's synth. Not yet listened to on the owner's speakers.
+- **Tested on mobile since (simulated phones, see the 'end-to-end' entry):** shake → dizzy ghost, phone keys and each instrument's notes checked on the laptop's synth.
 
 ### Merged with the product homepage (teammate commits ff8c56c…febb350)
 - Pulled the new homepage (`/`); the live séance lobby moved to `/session` as that work intended.

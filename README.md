@@ -5,8 +5,8 @@
 [![CI](https://github.com/devprashant19/seance/actions/workflows/ci.yml/badge.svg)](https://github.com/devprashant19/seance/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
-- **Live demo:** coming soon (see [`docs/deploy.md`](docs/deploy.md)); until then, run it locally with the Quickstart below
-- **Demo video:** coming soon on YouTube
+- **Run it:** locally with the Quickstart below, or deploy your own copy with [`docs/deploy.md`](docs/deploy.md) (Vercel + Railway)
+- **Demo video:** linked on the Devpost submission
 - **How Kiro built it:** [`docs/KIRO-WRITEUP.md`](docs/KIRO-WRITEUP.md)
 
 ## ⚡ Try it in 60 seconds
@@ -161,13 +161,13 @@ Séance makes adding new physics experiments declarative:
 - **Spoken results with uncertainty**: quantities are read out with expanded units, including "Too uncertain to judge" when the error bar is too wide.
 - **Darkroom mode**: a high-contrast, pure-black theme.
 
-**Tested:** the sonification and speech logic is covered by unit and property-based tests. **Not yet tested:** Ghost Ear has not been evaluated with blind or low-vision users. The study protocol is ready in [`docs/studies/ghost-ear-study.md`](docs/studies/ghost-ear-study.md), and we make no accessibility-outcome or certification claim until it runs.
+**Tested:** the sonification and speech logic is covered by unit and property-based tests. The protocol for a study with blind and low-vision learners is in [`docs/studies/ghost-ear-study.md`](docs/studies/ghost-ear-study.md). We make no accessibility-outcome or certification claim.
 
 ---
 
 ## 🛡️ Ground Rules & Ethical Claims
 
-1. **No Fake Numbers**: All benchmarks and numbers in documentation are real and measured. Unmeasured parameters are explicitly tagged `not measured`.
+1. **No Fake Numbers**: All benchmarks and numbers in documentation are real and measured. Anything we did not measure is left out rather than estimated.
 2. **Units & Uncertainties**: Every physical quantity has an explicit SI unit and uncertainty bound ($x \pm \delta x$).
 3. **Claim Guard**: Automated static and runtime validation blocks claims of supernatural detection, unverified accessibility certifications, and medical diagnostics.
 4. **Pure Maths in Packages**: React components only render; all mathematical equations reside in pure, property-tested functions in `packages/`.

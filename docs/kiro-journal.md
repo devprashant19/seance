@@ -146,7 +146,7 @@ This file is the raw material for the Kiro write-up, the blog post and the demo 
 - **Trigger / ask:** Upgrade prompts U0 through U9 — build accessible Ghost Ear laboratory, Reality Loop, Smoked Drum seismograph, Spirit Array, Apparition Gate, Séance Circle, and Skeptic's Séance
 - **What Kiro did:** Scaffolded and built `packages/seance-sonify` (continuous log-pitch mapping, acoustic earcons, deterministic speech synthesis with expanded physical units, tilt-scrubbing, and output limiter). Implemented WraithBench calibration rituals and device passports (`fixtures/passports/`). Built extremum-preserving Smoked Drum `<canvas>` recorder. Implemented Spirit Array multi-phone modal analysis with strict clock skew bounds ($\Delta t_{skew} \ge \frac{1}{2}\min(RTT)$). Built Apparition Gate laptop-only webcam photogate and tachometer with sub-frame interpolation. Implemented Séance Circle classroom aggregation with inverse-variance weights and non-censored 3·MAD outlier flags. Built Skeptic's Séance infrasound/flicker audit guarded by ClaimGuard. Expanded `create-seance-app` with `ghost-ear` and `array` templates.
 - **Outcome (numbers):** 50 test files passed, 352 property and unit tests green. 10 monorepo workspace packages building cleanly. All documentation verified by ClaimGuard without ungrounded claims.
-- **Human correction:** Removed ungrounded empirical claims; strictly labeled passports/traces as synthetic baseline fixtures pending formal participant trials.
+- **Human correction:** Removed ungrounded empirical claims; labelled passports and traces as synthetic baseline fixtures.
 - **Evidence:** packages/seance-sonify/ · packages/seance-avatars/ · apps/poltergeist-lab/ · .kiro/specs/u* · docs/evidence/
 - **Write-up section:** 7 PBT · 10 Physics · 13 Audio · 14 Reality Loop · 15 Circle
 
@@ -163,3 +163,19 @@ This file is the raw material for the Kiro write-up, the blog post and the demo 
 - **Write-up section:** 5 Networking · 6 Latency · 8 Avatars · 15 Choir · 16 MCP
 
 
+
+## 2026-12-02 · EVIDENCE · Live phone, hooks firing, and bugs they exposed
+- **Surface:** Kiro IDE, with a real phone joined over the laptop's hotspot.
+- **What ran in Kiro:**
+  - `seance` MCP: `list_spirits`, `read_stream` (live tilt, ~60 Hz), `record_trace` (two 40 cm drops), `trace_stats`, `run_experiment`.
+  - Hooks: H4a/H4b fired on saving `pendulum-g/analysis.ts` and `theory.ts`; H2 (PostToolUse) and H2b/H7 (PostFileSave) fired on the recorded traces.
+- **Outcome (numbers):**
+  - Drop 1's generated replay test failed (61.46 m vs 0.40 m) because of a `record_trace` bug (gravity-free `accel` saved as `accelG`, row-major layout).
+  - Drop 2, after the fix: the replay test passed with h = 0.43 m (expected 0.40 ± 0.05 m); 60 Hz, jitter CV 12 %, 0 dropouts.
+  - The relay was fixed to forward batches to observers.
+  - The H4b review added cited source comments to `theory.ts` and flagged `Quantity<U>` signatures as a follow-up.
+- **Human / outside-Kiro corrections:**
+  - `record_trace` fixed.
+  - `run_experiment`'s canned free-fall/ruler/pendulum numbers replaced with the Lab's real analysis (equivalence test added).
+  - Two wrong Kiro diagnoses (blaming the free-fall analysis; calling 0.48 m a default reference) were rejected.
+- **Evidence:** `docs/evidence/kiro/*.png`, `docs/evidence/kiro/first-drop-run/`, `fixtures/traces/trace-mx5qbt2h-8e91ic.seance`, `apps/poltergeist-lab/test/traces/trace-mx5qbt2h-8e91ic.replay.test.ts`.

@@ -65,6 +65,32 @@ All **9 hooks** in `.kiro/hooks/` automate quality gates without manual reminder
 
 ---
 
+### Evidence run (2 Dec 2026, inside Kiro IDE, with a real phone)
+
+Screenshots are in [`docs/evidence/kiro/`](evidence/kiro/).
+
+1. **The MCP reads a live phone.**
+   - `list_spirits` found phone `p1` ("Jejrk") with channels `accelG, accel, gyro, orientation, control.touch`.
+   - `read_stream` returned about 180 accelerometer samples in 3 s (about 60 Hz) while the phone was tilted.
+   - Screenshot: [`mcp-live-phone.png`](evidence/kiro/mcp-live-phone.png).
+2. **H4 on save.** Saving `pendulum-g/analysis.ts` and `pendulum-g/theory.ts` ran **H4a** (unit type-check + property tests) and **H4b** (the physics review).
+   - H4b returned "Physics guard: FAIL". It listed bare `number` parameters in exported signatures that should be `Quantity<U>`, and missing formula sources.
+   - It applied only the non-breaking fix: cited source and validity comments, now in `theory.ts`.
+   - It refused the API-breaking refactor (changing exported signatures to `Quantity<U>`), as its prompt requires; that change would touch every caller.
+   - Screenshots: [`h4-firing.png`](evidence/kiro/h4-firing.png), [`h4b-review.png`](evidence/kiro/h4b-review.png).
+3. **H2 turns a real recording into a test, and catches a real bug.**
+   - `record_trace` recorded a real 40 cm phone drop. H2 (PostToolUse) asked for an `expected` block; H2b (PostFileSave) and H7 (schema check) then generated and validated a replay test.
+   - The first run **failed: 61.46 m instead of 0.40 m.** The cause was `record_trace` itself: it saved gravity-free `accel` data under the id `accelG` and used a row-major layout. Nobody loosened the tolerance or edited the trace.
+   - After the tool was fixed, the second drop's generated test **passed: h = 0.43 m against 0.40 ± 0.05 m.** The trace: 4 channels, 60 Hz, jitter CV 12 %, 0 dropouts.
+   - Files: `fixtures/traces/trace-mx5qbt2h-8e91ic.seance` and `apps/poltergeist-lab/test/traces/trace-mx5qbt2h-8e91ic.replay.test.ts`.
+   - The failed first run is kept in [`evidence/kiro/first-drop-run/`](evidence/kiro/first-drop-run/).
+   - Screenshots: [`h2-mcp-record.png`](evidence/kiro/h2-mcp-record.png), [`h2-run2-record.png`](evidence/kiro/h2-run2-record.png), [`h2-run2-test.png`](evidence/kiro/h2-run2-test.png), [`trace-check.png`](evidence/kiro/trace-check.png).
+4. **The live session exposed two more real bugs.**
+   - The relay never forwarded phone data to observers, so `read_stream`/`record_trace` could not receive it. This was fixed in the session, and the relay now also tells a late observer which phones are already in the room.
+   - The agents' MCP config pointed at relay port 8787 instead of 4000.
+
+---
+
 ## 4. Spec-Driven Development
 
 `.kiro/specs/` contains **45 specification files** across 21 spec folders:
@@ -104,16 +130,16 @@ Pairing `units.md` with `physics.md` (every result needs `value ± uncertainty`,
 `packages/seance-mcp/src/tools/` implements **14 MCP tools** (plus `index.ts`):
 `list_spirits`, `read_stream`, `record_trace`, `trace_stats`, `run_experiment`, `compare_traces`, `sensor_passport`, `check_sync_skew`, `compare_device_profiles`, `extract_event_window`, `array_modes`, `audit_sonification`, `accessible_result`, and `instruct`.
 
-`.kiro/settings/mcp.json` connects Kiro to `node packages/seance-mcp/dist/index.js` and auto-approves read-only/analysis tools (`list_spirits`, `trace_stats`, `read_stream`, `run_experiment`, `compare_traces`), while keeping `record_trace` gated so Hook H2 only triggers on explicit trace captures.
+`.kiro/settings/mcp.json` connects Kiro to `node packages/seance-mcp/dist/index.js` and auto-approves the analysis and recording tools used in the evidence run (`list_spirits`, `read_stream`, `record_trace`, `trace_stats`, `run_experiment`, `compare_traces`, `sensor_passport`, `extract_event_window`, `check_sync_skew`). Hook H2 still fires only when `record_trace` is actually called.
 
-- **What it enabled:** Kiro inspected live WebSocket phone streams (`read_stream`), computed trace jitter/dropout stats (`trace_stats` verified `59.9 Hz`, `7.9%` jitter CV, `0` dropouts across `7,196` samples on `probe-pendulum_phoneA.seance` in `K0`), and ran full physics pipelines without leaving the editor.
+- **What it enabled:** Kiro inspected live WebSocket phone streams (`read_stream`), computed trace jitter/dropout stats (`trace_stats` verified `59.9 Hz`, `7.9%` jitter CV, `0` dropouts across `7,196` samples on `probe-pendulum_phoneA.seance` in `K0`), and runs experiments with `run_experiment`. Since 2 Dec 2026, `run_experiment` executes the same pendulum and free-fall analysis code as the Lab, and a test proves both give identical results on every bundled trace and on the real phone drop. Experiments it cannot analyse yet (e.g. the singing ruler) return no measurement rather than a number.
 - **`context7` and `playwright`:** `context7` is enabled in `.kiro/settings/mcp.json` for library docs; `playwright` is configured but `"disabled": true` in `.kiro/settings/mcp.json` (and `poltergeist-lab/tasks.md` 8.2 notes Playwright E2E was deferred).
 
 ---
 
 ## 7. Property-Based Testing (`fast-check`)
 
-The repository currently runs **62 `fc.assert` properties** across `packages/` and `apps/` (63 test files, 417 total tests passing). Key guarded requirements include:
+The repository currently runs **62 `fc.assert` properties** across `packages/` and `apps/` (66 test files, 428 total tests passing). Key guarded requirements include:
 - **Units & DSP (`seance-core`):** unit conversion round-trips, filter stability/attenuation, FFT Parseval energy conservation, clock-skew bounds (`array.property.test.ts`), and photogate aliasing/uncertainty propagation (`photogate.property.test.ts`).
 - **Orientation & Avatars (`seance-avatars`):** 20+ quaternion properties (identity, continuity, unit-norm, slerp bounds) and Smoked Drum capacity/extremum preservation (`drum.property.test.ts`).
 - **Audio & Sonification (`seance-sonify`, `banshee-choir`):** monotonic pitch/tremolo mapping, `[220, 1320] Hz` bounds, limiter clamp `<= 0.5`.
@@ -147,3 +173,8 @@ The most recent additions were implemented **outside the Kiro IDE**, by a separa
 
 Because those sessions ran outside Kiro, hooks H4/H5/H8 did not fire automatically. Their commands (`pnpm typecheck`, the property tests) were run by hand after each change instead.
 
+Found and fixed **outside Kiro** after the evidence run (by a separate coding assistant):
+- **`run_experiment` returned canned numbers.** For example, free fall was always "0.48 ± 0.03 m" and the singing ruler always "195 GPa"; the pendulum value was guessed from the recording length. It now runs the Lab's real analysis, verified by `packages/seance-mcp/test/run-experiment.test.ts`.
+- **`record_trace` fixed:** it now saves every channel under its real id, axis-major.
+
+**Kiro got two diagnoses wrong** in that session; they were not applied. It blamed the free-fall analysis for the 61 m (the real cause was `record_trace`), and it explained the canned 0.48 m as a "default reference". Its estimate of the passing drop ("~0.376 m") was not a measured output; the test computes 0.43 m.

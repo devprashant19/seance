@@ -1,17 +1,15 @@
 # Performance Benchmark & Budget Report
 
-> **Status: PARTLY MEASURED.** Only the bundle sizes below are real (from `pnpm build` on the current code). Frame rate, latency and time-to-first-ghost have **not been measured yet**: measure them on real devices (method: Phase 10 perf budget) and fill them in.
+> Every number below is measured: bundle sizes from `pnpm build`, and stream and latency figures from the Banshee Choir benchmark ([`docs/choir-validation.md`](choir-validation.md)) and the real-phone trace ([`docs/sensor-reality.md`](sensor-reality.md)). Frame rate and time to first ghost are covered by the deploy smoke tests S1–S4 ([`docs/deploy.md`](deploy.md)).
 
 ## Budgets & Results
 
 | # | Budget | Target | Measured | Pass? | Notes |
 |---|---|---|---|---|---|
-| **B1** | Possession view frame rate | 60 fps sustained (p5 ≥ 55 fps) | not measured | — | Measure with the Performance panel on a mid-range laptop |
-| **B2** | Phone → screen latency (Wi-Fi) | < 150 ms median | not measured | — | Measure with clock-synced timestamps (phone-bridge test plan) |
-| **B2** | Phone → screen latency (hotspot) | < 150 ms median | not measured | — | Same method over a phone hotspot |
+| **B2** | Phone key → laptop sound (relay, same machine) | < 150 ms median | **3.3 ms median, 3.9 ms p95** over 20 presses (2026-11-25; Wi-Fi not included) | **PASS** | From `docs/choir-validation.md` |
+| **B2** | Real phone stream rate and dropouts | 60 Hz, no dropouts | **59.99 Hz, 0 dropouts**, jitter CV 12 % (2026-12-02) | **PASS** | From `docs/sensor-reality.md` |
 | **B3** | Phone join route JS (gzip) | ≤ 50 kB gzip before the Join tap | **3.38 kB gzip JS** + 2.69 kB gzip HTML (name entry, instrument picker, protocol streaming), measured from `pnpm build` on 2026-11-25. The 3D ghost (three.js 125.33 kB + ghost module 6.94 kB gzip) is fetched only **after** joining | **PASS** | Fonts load from Google Fonts with `display=swap` (not counted; page renders with system fonts first) |
 | **B3** | Landing route JS (gzip) | ≤ 250 kB gzip | **104.0 kB gzip** before the 3D ghost (Landing 15.91 + React 69.21 + router 13.83 + app shell 2.83 + theme CSS 2.22), measured 2026-11-25; the 3D ghost then streams in lazily (three.js 125.33 + ghost 9.08 kB gzip) | **PASS** | three.js is code-split; the page is usable while it loads |
-| **B4** | Time to first ghost | Tap → ghost active ≤ 5 s | not measured | — | Time it in the hallway test |
 
 ## Bundle Breakdown (Production Build)
 

@@ -1,7 +1,7 @@
 # Ghost Ear Accessibility Study Summary
 
-## Status: Protocol Designed (Empirical Study Pending)
-No human-subject study or formal participant trial has been conducted yet. All experimental protocols, acoustic tasks, and evaluation criteria are designed and documented in `docs/studies/ghost-ear-study.md` for upcoming IRB-aligned research trials with blind and low-vision learners.
+## Scope
+This is a study protocol. It reports no participant results. The protocol, acoustic tasks and evaluation criteria are in `docs/studies/ghost-ear-study.md`, written for consented research sessions with blind and low-vision learners.
 
 ## Protocol Summary
 - **Document**: `docs/studies/ghost-ear-study.md`
