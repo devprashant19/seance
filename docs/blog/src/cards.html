@@ -1,0 +1,142 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Outfit; src: url("file:///G:/seance-film/common/fonts/outfit-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: Outfit; src: url("file:///G:/seance-film/common/fonts/outfit-latin-300-normal.woff2"); font-weight: 300; }
+@font-face { font-family: Plex; src: url("file:///G:/seance-film/common/fonts/ibm-plex-sans-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: Plex; src: url("file:///G:/seance-film/common/fonts/ibm-plex-sans-latin-600-normal.woff2"); font-weight: 600; }
+@font-face { font-family: Mono; src: url("file:///G:/seance-film/common/fonts/ibm-plex-mono-latin-500-normal.woff2"); font-weight: 500; }
+:root { --bg:#07080d; --s:#0d1018; --line:rgba(200,210,255,.14); --ink:#eef1f8; --ink2:#b9c0d4; --dim:#7d869e; --acc:#a99dff; --cy:#38d9f5; --ok:#3ee6a0; --no:#ff5470; --warn:#ffc24b; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #000; }
+.card { width: 1600px; height: 900px; position: relative; overflow: hidden; font-family: Plex; color: var(--ink);
+  background: radial-gradient(70% 60% at 50% -10%, rgba(124,108,255,.28), transparent 60%), radial-gradient(60% 50% at 95% 110%, rgba(56,217,245,.12), transparent 70%), var(--bg); padding: 64px 72px; }
+.card + .card { margin-top: 20px; }
+.kick { font: 600 18px Plex; letter-spacing: .2em; text-transform: uppercase; color: var(--acc); }
+h1 { font: 300 60px/1.05 Outfit; letter-spacing: -.02em; margin: 14px 0 34px; }
+h1 b { font-weight: 500; color: var(--cy); }
+.term { background: #05060a; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+.bar { display: flex; gap: 9px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); color: var(--dim); font: 400 17px Plex; }
+.bar i { width: 13px; height: 13px; border-radius: 50%; background: #ff5f57; } .bar i:nth-child(2){background:#febc2e} .bar i:nth-child(3){background:#28c840}
+.bar span { margin-left: 10px; }
+pre { font: 500 20px/1.55 Mono; color: #e3e8f5; padding: 22px 26px; white-space: pre-wrap; }
+.k { color: var(--acc); } .s { color: var(--ok); } .c { color: var(--dim); } .y { color: var(--warn); } .g { color: var(--ok); } .cy { color: var(--cy); }
+.row { display: grid; grid-template-columns: 1.05fr .95fr; gap: 28px; }
+.foot { position: absolute; left: 72px; right: 72px; bottom: 34px; display: flex; justify-content: space-between; color: var(--dim); font: 400 17px Plex; }
+.foot b { color: var(--ink2); font-weight: 600; }
+.pill { display: inline-block; padding: 6px 14px; border-radius: 999px; border: 1.5px solid currentColor; font: 500 17px Mono; }
+/* diagram */
+.dia { position: relative; height: 640px; }
+.box { position: absolute; border: 1.5px solid var(--line); border-radius: 18px; background: linear-gradient(180deg, rgba(22,26,40,.95), rgba(10,12,20,.95)); padding: 18px 22px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.box .t { font: 500 28px Outfit; } .box .d { font: 400 17px Plex; color: var(--ink2); margin-top: 6px; line-height: 1.4; } .box .m { font: 500 15px Mono; color: var(--dim); margin-top: 8px; }
+.core { left: 470px; top: 250px; width: 516px; border-color: rgba(169,157,255,.6); box-shadow: 0 0 60px rgba(124,108,255,.25), 0 20px 60px rgba(0,0,0,.5); }
+.mods { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .mods span { font: 500 15px Mono; color: var(--acc); border: 1px solid rgba(169,157,255,.4); border-radius: 8px; padding: 4px 9px; }
+svg.wires { position: absolute; inset: 0; }
+</style></head><body>
+
+<!-- Card 1: hook H4 -->
+<div class="card" id="c-h4">
+  <div class="kick">Kiro agent hook · H4 physics guard</div>
+  <h1>Every save in the physics code <b>runs the property tests</b>.</h1>
+  <div class="row">
+    <div class="term"><div class="bar"><i></i><i></i><i></i><span>.kiro/hooks/h4-physics-guard.json</span></div>
+<pre>{
+  <span class="k">"name"</span>: <span class="s">"h4-physics-guard-checks"</span>,
+  <span class="k">"trigger"</span>: <span class="s">"PostFileSave"</span>,
+  <span class="k">"matcher"</span>: <span class="s">"(…seance-core/src/signal
+             |…poltergeist-lab/src/experiments)/…\.ts$"</span>,
+  <span class="k">"action"</span>: {
+    <span class="k">"type"</span>: <span class="s">"command"</span>,
+    <span class="k">"command"</span>: <span class="s">"node scripts/kiro/run-vitest.mjs
+      --typecheck
+      --project packages/seance-core
+      --project apps/poltergeist-lab
+      --filter property"</span>
+  }
+}</pre></div>
+    <div>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span>the hook's command · real output</span></div>
+<pre><span class="g">$</span> node scripts/kiro/run-vitest.mjs --typecheck \
+    --project packages/seance-core \
+    --project apps/poltergeist-lab --filter property
+
+<span class="g">OK: seance-core, poltergeist-lab — all tests passed</span>
+<span class="c">real  0m6.93s</span></pre></div>
+      <div class="term" style="margin-top:22px"><div class="bar"><i></i><i></i><i></i><span>pnpm test · whole repo</span></div>
+<pre> Test Files  <span class="g">62 passed</span> (62)
+      Tests  <span class="g">412 passed</span> (412)
+ Property-based (fc.assert): <span class="cy">62</span></pre></div>
+    </div>
+  </div>
+  <div class="foot"><span>Real files and real output from <b>github.com/devprashant19/seance</b></span><span>Kiroween 2026 · Skeleton Crew</span></div>
+</div>
+
+<!-- Card 2: hook H2 -->
+<div class="card" id="c-h2">
+  <div class="kick">Kiro agent hook · H2 haunting → test</div>
+  <h1>A recording from a real phone <b>becomes a regression test</b>.</h1>
+  <div class="row">
+    <div class="term"><div class="bar"><i></i><i></i><i></i><span>.kiro/hooks/h2-haunting-to-test.json</span></div>
+<pre>{
+  <span class="k">"name"</span>: <span class="s">"h2-haunting-to-test-mcp"</span>,
+  <span class="k">"trigger"</span>: <span class="s">"PostToolUse"</span>,
+  <span class="k">"matcher"</span>: <span class="s">"@seance/record_trace"</span>,
+  <span class="k">"action"</span>: {
+    <span class="k">"type"</span>: <span class="s">"agent"</span>,
+    <span class="k">"prompt"</span>: <span class="s">"…read the trace JSON…
+      create test/traces/&lt;id&gt;.replay.test.ts
+      that replays it through the same path
+      as the app and asserts
+      |value − expected| ≤ tolerance…
+      If it fails, do NOT loosen the
+      tolerance or edit the trace."</span>
+  }
+}</pre></div>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="box" style="position:relative"><div class="t">1 · Kiro calls MCP <span class="cy">record_trace</span></div><div class="d">The seance MCP server records live sensor data from the phone in the room.</div></div>
+      <div class="box" style="position:relative"><div class="t">2 · Hook H2 fires <span class="pill" style="color:var(--acc)">PostToolUse</span></div><div class="d">An agent action reads the saved trace and writes a replay test.</div></div>
+      <div class="box" style="position:relative"><div class="t">3 · The real recording guards the code</div><div class="d">The same analysis path as the app; the tolerance is never loosened to make it pass.</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Real hook definition from <b>.kiro/hooks</b></span><span>Kiroween 2026 · Skeleton Crew</span></div>
+</div>
+
+<!-- Card 3: Skeleton Crew architecture -->
+<div class="card" id="c-arch">
+  <div class="kick">Skeleton Crew · one skeleton, two bodies</div>
+  <h1>One sensor skeleton. <b>Two very different apps.</b></h1>
+  <div class="dia">
+    <svg class="wires" viewBox="0 0 1456 640">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7d869e"/></marker></defs>
+      <path d="M200 120 C 330 120, 360 300, 470 310" stroke="#38d9f5" stroke-width="2.5" fill="none" stroke-dasharray="7 6" marker-end="url(#ar)"/>
+      <path d="M728 250 L 728 170" stroke="#7d869e" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+      <path d="M560 420 C 520 470, 360 470, 300 500" stroke="#a99dff" stroke-width="2.5" fill="none" marker-end="url(#ar)"/>
+      <path d="M900 420 C 940 470, 1100 470, 1160 500" stroke="#a99dff" stroke-width="2.5" fill="none" marker-end="url(#ar)"/>
+      <path d="M986 330 L 1110 330" stroke="#7d869e" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    </svg>
+    <div class="box" style="left:0;top:40px;width:260px"><div class="t">📱 Any phone</div><div class="d">Scan a QR. A 3.38 kB web page streams motion, mic and camera. No app, no install.</div></div>
+    <div class="box" style="left:560px;top:40px;width:340px"><div class="t">seance-relay</div><div class="d">WebSocket rooms · 8 peers · rate limits</div></div>
+    <div class="box core"><div class="kick" style="font-size:15px">the skeleton</div><div class="t">packages/seance-core</div><div class="d">Every sensor becomes a typed <i>spirit</i> with units and uncertainty.</div>
+      <div class="mods"><span>transports</span><span>spirits</span><span>units</span><span>dsp · uncertainty</span><span>traces</span></div></div>
+    <div class="box" style="left:1110px;top:270px;width:346px"><div class="t">seance-mcp</div><div class="d">14 MCP tools: Kiro reads the live phone itself.</div></div>
+    <div class="box" style="left:60px;top:500px;width:460px;border-color:rgba(56,217,245,.5)"><div class="t">apps/poltergeist-lab</div><div class="d">Physics lab: pendulum, free fall, spin, resonance… judged by an Oracle that refuses to fake a pass.</div></div>
+    <div class="box" style="left:940px;top:500px;width:470px;border-color:rgba(255,84,112,.45)"><div class="t">apps/banshee-choir</div><div class="d">Every phone (and the keyboard) becomes a singing 3D ghost: 8 instruments, 8-key sing pad, shake for tremolo.</div></div>
+  </div>
+  <div class="foot"><span><b>github.com/devprashant19/seance</b></span><span>Kiroween 2026 · Skeleton Crew</span></div>
+</div>
+
+<!-- Card 4: cover for dev.to (1000x420 ratio crop made later) -->
+<div class="card" id="c-kiro">
+  <div class="kick">How Kiro built it</div>
+  <h1>Specs, steering, agents, hooks, MCP, <b>property tests</b>.</h1>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px">
+    <div class="box" style="position:relative"><div class="t"><span class="cy">48</span> spec docs</div><div class="d">requirements → design → tasks for every package and experiment, before any code.</div><div class="m">.kiro/specs/</div></div>
+    <div class="box" style="position:relative"><div class="t"><span class="cy">11</span> steering docs</div><div class="d">physics, units, testing, design, audio… units.md makes bare numbers a review failure.</div><div class="m">.kiro/steering/</div></div>
+    <div class="box" style="position:relative"><div class="t"><span class="cy">4</span> custom agents</div><div class="d">physicist ("refuses unitless physics"), medium, necromancer, exorcist.</div><div class="m">.kiro/agents/</div></div>
+    <div class="box" style="position:relative"><div class="t"><span class="cy">9</span> agent hooks</div><div class="d">Property tests on save (H4), real recording → regression test (H2), API guard, a11y sweep…</div><div class="m">.kiro/hooks/</div></div>
+    <div class="box" style="position:relative"><div class="t"><span class="cy">14</span> MCP tools</div><div class="d">read_stream, record_trace, run_experiment… Kiro can feel the phone in the room.</div><div class="m">packages/seance-mcp</div></div>
+    <div class="box" style="position:relative"><div class="t"><span class="cy">62</span> property tests</div><div class="d">fast-check properties inside 412 passing tests in 62 files.</div><div class="m">pnpm test</div></div>
+  </div>
+  <div class="foot"><span><b>77 files</b> in .kiro · all real, all in the repo</span><span>Kiroween 2026 · Skeleton Crew</span></div>
+</div>
+</body></html>

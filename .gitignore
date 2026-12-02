@@ -40,3 +40,6 @@ Seance_Implementation_Plan
 
 # Local trusted dev TLS certs (mkcert / self-installed)
 .certs/
+
+# blog working files (screenshot previews, raw command output)
+docs/blog/raw/
