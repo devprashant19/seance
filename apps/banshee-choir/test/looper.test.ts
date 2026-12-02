@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import { createBarClock } from "../src/looper/clock.js";
 import { createMotionRecorder } from "../src/looper/recorder.js";
 import { createLoopScheduler } from "../src/looper/scheduler.js";
+import { reharmonise } from "../src/looper/reharmonise.js";
+import { SCALES } from "../src/audio/scales.js";
 
 describe("BarClock", () => {
   it("computes bar length from BPM", () => {
@@ -56,6 +58,51 @@ describe("MotionRecorder", () => {
     expect(recorder.loop).not.toBeNull();
     expect(recorder.loop!.frames.length).toBe(2);
     expect(recorder.loop!.bars).toBe(1);
+  });
+
+  it("starts on the bar line even when a 25 ms timer steps over the 10 ms window", () => {
+    const clock = createBarClock(120, 0); // 2 s bars
+    const recorder = createMotionRecorder(clock);
+    recorder.arm(1);
+    // ticks at 0.5, 0.525, ... never land in [1.99, 2.0); one lands just after the bar line
+    let t = 0.5;
+    while (recorder.state === "armed" && t < 3) {
+      recorder.tick(t);
+      t += 0.025 + 0.0001;
+    }
+    expect(recorder.state).toBe("recording");
+    expect(t).toBeLessThan(2.1);
+    recorder.record({ t: 2.05, pitch: 440, cutoff: 1000, gate: true });
+    recorder.tick(4.05);
+    expect(recorder.state).toBe("done");
+    expect(recorder.loop!.startTime).toBe(2);
+    expect(recorder.loop!.durationS).toBe(2);
+  });
+
+  it("stays on the bar grid: every one of 8 iterations restarts within 5 ms of a bar line", () => {
+    const clock = createBarClock(90, 0); // 2.6667 s bars
+    const recorder = createMotionRecorder(clock);
+    recorder.arm(2);
+    let t = 0.3;
+    while (recorder.state !== "done" && t < 20) {
+      recorder.tick(t);
+      if (recorder.state === "recording") recorder.record({ t, pitch: 220 + Math.round(t * 10), cutoff: 1500, gate: true });
+      t += 0.025;
+    }
+    const loop = recorder.loop!;
+    // the loop starts exactly on a bar line
+    const barsIn = loop.startTime / clock.barLengthS;
+    expect(Math.abs(barsIn - Math.round(barsIn)) * clock.barLengthS).toBeLessThan(0.005);
+
+    const scheduler = createLoopScheduler(clock);
+    const id = scheduler.addLoop(loop);
+    for (let k = 1; k <= 8; k++) {
+      const iterationStart = loop.startTime + k * loop.durationS;
+      const p = scheduler.progress(id, iterationStart);
+      const errS = Math.min(p, 1 - p) * loop.durationS;
+      expect(errS).toBeLessThan(0.005);
+      expect(clock.nextBarStart(iterationStart - 1e-6)).toBeCloseTo(iterationStart, 6);
+    }
   });
 
   it("does not record frames when idle", () => {
@@ -118,5 +165,16 @@ describe("LoopScheduler", () => {
 
     scheduler.muteLoop(id, true);
     expect(scheduler.getFrame(id, 0.5)).toBeNull();
+  });
+});
+
+describe("reharmonise", () => {
+  it("keeps the scale step when the scale changes, and leaves the pitch alone in the same scale", () => {
+    for (let i = 0; i < SCALES.graveyard.length; i++) {
+      const hz = SCALES.graveyard[i]!;
+      expect(reharmonise(hz, "graveyard", "graveyard")).toBe(hz);
+      expect(reharmonise(hz, "graveyard", "crypt")).toBe(SCALES.crypt[i]!);
+    }
+    expect(reharmonise(0, "graveyard", "fog")).toBe(0);
   });
 });

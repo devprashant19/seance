@@ -31,6 +31,8 @@ export function createMotionRecorder(clock: BarClock): MotionRecorder {
   let recordDuration = 0;
   const frames: MotionFrame[] = [];
   let finishedLoop: MotionLoop | null = null;
+  /** The bar the recorder was armed in; recording starts when the clock leaves it. */
+  let armedBar: number | null = null;
 
   return {
     get state() { return state; },
@@ -41,14 +43,23 @@ export function createMotionRecorder(clock: BarClock): MotionRecorder {
       state = "armed";
       frames.length = 0;
       finishedLoop = null;
+      armedBar = null;
     },
 
     tick(now: number) {
       if (state === "armed") {
         const nextBar = clock.nextBarStart(now);
+        const bar = clock.currentBar(now);
+        if (armedBar === null) armedBar = bar;
         if (nextBar - now < 0.01) {
+          // Just before a bar line: start exactly on it.
           state = "recording";
           recordStart = nextBar;
+          recordDuration = clock.barLengthS * targetBars;
+        } else if (bar > armedBar) {
+          // A coarse timer stepped over the bar line: start on the line it crossed.
+          state = "recording";
+          recordStart = nextBar - clock.barLengthS;
           recordDuration = clock.barLengthS * targetBars;
         }
       }

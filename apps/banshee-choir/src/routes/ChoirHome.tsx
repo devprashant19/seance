@@ -14,25 +14,58 @@ import { updateVoice, type BansheeState } from "../instrument/index.js";
 import { sensorFrameFromBatch } from "../live/frames.js";
 import { peakShake, SHAKE_THRESHOLD, DIZZY_HOLD_MS } from "../live/shake.js";
 import { relayUrl } from "../relay-url.js";
+import { createBarClock, createMotionRecorder, createLoopScheduler, reharmonise, type BarClock, type MotionRecorder, type LoopScheduler, type RecorderState } from "../looper/index.js";
+import { LooperPanel, type LoopView } from "../stage/LooperPanel.js";
 
 const NOTE_KEYS = ["a", "s", "d", "f", "g", "h", "j", "k"];
 const KEYBOARD_ID = "keyboard";
 const RETRY_MS = 3000;
+const LOOP_TICK_MS = 25;
+const MAX_LOOPS = 4;
+const DEFAULT_CUTOFF_HZ = 2000;
 
-/** A voice that also remembers whether it's sounding (drives the ghost's mouth). */
+/** A voice that also remembers what it's doing: sounding (drives the ghost's mouth), pitch and filter (feed the looper). */
 interface TrackedVoice {
   voice: InstrumentVoice;
   gated: boolean;
+  freq: number;
+  cutoff: number;
   state: BansheeState;
 }
 
 function track(voice: InstrumentVoice, state: BansheeState): TrackedVoice {
-  const tracked: TrackedVoice = { voice, gated: false, state };
+  const tracked: TrackedVoice = { voice, gated: false, freq: 0, cutoff: DEFAULT_CUTOFF_HZ, state };
   const gateOn = voice.gateOn.bind(voice);
   const gateOff = voice.gateOff.bind(voice);
+  const setFrequency = voice.setFrequency.bind(voice);
+  const setCutoff = voice.setCutoff.bind(voice);
   (voice as Voice).gateOn = () => { tracked.gated = true; gateOn(); };
   (voice as Voice).gateOff = () => { tracked.gated = false; gateOff(); };
+  (voice as Voice).setFrequency = (hz: number) => { tracked.freq = hz; setFrequency(hz); };
+  (voice as Voice).setCutoff = (hz: number) => { tracked.cutoff = hz; setCutoff(hz); };
   return tracked;
+}
+
+/** One playing loop: its own voice, replaying the recorded pitch, filter and gate. */
+interface LoopVoice {
+  voice: InstrumentVoice;
+  name: string;
+  color: string;
+  bars: number;
+  /** Scale the loop was sung in; playback maps its notes onto the current scale. */
+  scale: ScaleName;
+  gated: boolean;
+  freq: number;
+  cutoff: number;
+}
+
+interface Looper {
+  clock: BarClock;
+  scheduler: LoopScheduler;
+  recorder: MotionRecorder | null;
+  /** Whose voice the current recording follows. */
+  recordingSource: string | null;
+  voices: Map<string, LoopVoice>;
 }
 
 /** Everyone in the room: phones (with the name and instrument they chose) plus the laptop keyboard. */
@@ -58,6 +91,13 @@ export function ChoirHome() {
   const [keyboardInstrument, setKeyboardInstrument] = useState<InstrumentId>("organ");
   const [phoneCount, setPhoneCount] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
+  const [bpm, setBpm] = useState(90);
+  const [loopBars, setLoopBars] = useState(2);
+  const [loopSource, setLoopSource] = useState(KEYBOARD_ID);
+  const [recorderState, setRecorderState] = useState<RecorderState>("idle");
+  const [beat, setBeat] = useState(0);
+  const [loops, setLoops] = useState<LoopView[]>([]);
+  const looperRef = useRef<Looper | null>(null);
 
   const ctxRef = useRef<AudioContext | null>(null);
   const busRef = useRef<MasterBus | null>(null);
@@ -203,10 +243,12 @@ export function ChoirHome() {
     bus.setVolume(masterVolume);
     ctxRef.current = ctx;
     busRef.current = bus;
+    const clock = createBarClock(bpm, ctx.currentTime);
+    looperRef.current = { clock, scheduler: createLoopScheduler(clock), recorder: null, recordingSource: null, voices: new Map() };
     membersRef.current.set(KEYBOARD_ID, { name: "You (keyboard)", instrument: keyboardInstrument, color: playerNeon(0), slot: slotRef.current++ });
     for (const id of membersRef.current.keys()) buildVoice(id);
     setAudioUnlocked(true);
-  }, [buildVoice, masterVolume, keyboardInstrument]);
+  }, [buildVoice, masterVolume, keyboardInstrument, bpm]);
 
   const onKeyboardInstrument = useCallback((id: InstrumentId) => {
     setKeyboardInstrument(id);
@@ -221,6 +263,7 @@ export function ChoirHome() {
   useEffect(() => { busRef.current?.setVolume(masterVolume); }, [masterVolume]);
 
   useEffect(() => () => {
+    for (const lv of looperRef.current?.voices.values() ?? []) lv.voice.destroy();
     for (const id of [...voicesRef.current.keys()]) removeVoice(id);
     busRef.current?.destroy();
     void ctxRef.current?.close();
@@ -276,6 +319,17 @@ export function ChoirHome() {
           };
         }),
       );
+      const lp = looperRef.current;
+      const ctx = ctxRef.current;
+      if (lp && ctx) {
+        const now = ctx.currentTime;
+        setBeat(lp.clock.currentBeat(now));
+        setRecorderState(lp.recorder?.state ?? "idle");
+        setLoops(lp.scheduler.channels.map((c) => {
+          const lv = lp.voices.get(c.id);
+          return { id: c.id, name: lv?.name ?? "", color: lv?.color ?? "var(--sx-pink)", bars: lv?.bars ?? c.loop.bars, muted: c.muted, progress: lp.scheduler.progress(c.id, now) };
+        }));
+      }
     }, 100);
     return () => clearInterval(t);
   }, []);
@@ -295,6 +349,96 @@ export function ChoirHome() {
     const next = settingsRef.current.solo === id ? null : id;
     if (next) for (const [vid, v] of voicesRef.current) if (vid !== next) v.voice.gateOff();
     setSolo(next);
+  }, []);
+
+  // --- Looper: record a singer for 1–4 bars, starting on the next bar line, then play it back in time. ---
+  const dropLoopVoice = useCallback((lv: LoopVoice) => {
+    lv.voice.gateOff();
+    setTimeout(() => lv.voice.destroy(), 400); // let the release finish instead of clicking
+  }, []);
+
+  useEffect(() => {
+    if (!audioUnlocked) return;
+    const t = setInterval(() => {
+      const lp = looperRef.current;
+      const ctx = ctxRef.current;
+      const bus = busRef.current;
+      if (!lp || !ctx || !bus) return;
+      const now = ctx.currentTime;
+
+      const rec = lp.recorder;
+      if (rec && lp.recordingSource) {
+        rec.tick(now);
+        const src = voicesRef.current.get(lp.recordingSource);
+        if (rec.state === "recording" && src) {
+          rec.record({ t: now, pitch: src.freq, cutoff: src.cutoff, gate: src.gated });
+        }
+        if (rec.state === "done" && rec.loop) {
+          const member = membersRef.current.get(lp.recordingSource);
+          if (lp.scheduler.channels.length >= MAX_LOOPS) {
+            const oldest = lp.scheduler.channels[0]!.id;
+            const old = lp.voices.get(oldest);
+            if (old) dropLoopVoice(old);
+            lp.voices.delete(oldest);
+            lp.scheduler.removeLoop(oldest);
+          }
+          const id = lp.scheduler.addLoop(rec.loop);
+          const voice = createInstrumentVoice(ctx, bus.inputNode, member?.instrument ?? DEFAULT_INSTRUMENT, slotRef.current++);
+          voice.setPan(((lp.voices.size % 5) - 2) / 3);
+          lp.voices.set(id, { voice, name: member?.name ?? "Singer", color: member?.color ?? playerNeon(0), bars: rec.loop.bars, scale: settingsRef.current.scaleName, gated: false, freq: 0, cutoff: DEFAULT_CUTOFF_HZ });
+          lp.recorder = null;
+          lp.recordingSource = null;
+          setToast(`Loop ${lp.scheduler.channels.length} is playing`);
+        }
+      }
+
+      for (const ch of lp.scheduler.channels) {
+        const lv = lp.voices.get(ch.id);
+        if (!lv) continue;
+        const frame = lp.scheduler.getFrame(ch.id, now);
+        const gate = !!frame && frame.gate && frame.pitch > 0;
+        const hz = frame ? reharmonise(frame.pitch, lv.scale, settingsRef.current.scaleName) : 0;
+        if (hz > 0 && hz !== lv.freq) { lv.voice.setFrequency(hz); lv.freq = hz; }
+        if (frame && frame.cutoff !== lv.cutoff) { lv.voice.setCutoff(frame.cutoff); lv.cutoff = frame.cutoff; }
+        if (gate !== lv.gated) {
+          if (gate) lv.voice.gateOn();
+          else lv.voice.gateOff();
+          lv.gated = gate;
+        }
+      }
+    }, LOOP_TICK_MS);
+    return () => clearInterval(t);
+  }, [audioUnlocked, dropLoopVoice]);
+
+  const onRecordLoop = useCallback(() => {
+    const lp = looperRef.current;
+    if (!lp || lp.recorder) return;
+    const source = membersRef.current.has(loopSource) ? loopSource : KEYBOARD_ID;
+    const rec = createMotionRecorder(lp.clock);
+    rec.arm(loopBars);
+    lp.recorder = rec;
+    lp.recordingSource = source;
+    setRecorderState("armed");
+  }, [loopSource, loopBars]);
+
+  const onMuteLoop = useCallback((id: string) => {
+    const lp = looperRef.current;
+    const ch = lp?.scheduler.channels.find((c) => c.id === id);
+    if (lp && ch) lp.scheduler.muteLoop(id, !ch.muted);
+  }, []);
+
+  const onRemoveLoop = useCallback((id: string) => {
+    const lp = looperRef.current;
+    if (!lp) return;
+    const lv = lp.voices.get(id);
+    if (lv) dropLoopVoice(lv);
+    lp.voices.delete(id);
+    lp.scheduler.removeLoop(id);
+  }, [dropLoopVoice]);
+
+  const onBpmChange = useCallback((next: number) => {
+    setBpm(next);
+    looperRef.current?.clock.setBpm(next);
   }, []);
 
   const joinUrl = roomCode ? `${window.location.origin}${import.meta.env.BASE_URL}join/${roomCode}` : "";
@@ -379,6 +523,27 @@ export function ChoirHome() {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {audioUnlocked && (
+        <div style={{ width: "100%", maxWidth: 980 }}>
+          <LooperPanel
+            bpm={bpm}
+            beat={beat}
+            beatsPerBar={looperRef.current?.clock.beatsPerBar ?? 4}
+            bars={loopBars}
+            sourceId={singers.some((s) => s.id === loopSource) ? loopSource : KEYBOARD_ID}
+            sources={singers.map((s) => ({ id: s.id, name: s.name }))}
+            recorderState={recorderState}
+            loops={loops}
+            onBpmChange={onBpmChange}
+            onBarsChange={setLoopBars}
+            onSourceChange={setLoopSource}
+            onRecord={onRecordLoop}
+            onMuteLoop={onMuteLoop}
+            onRemoveLoop={onRemoveLoop}
+          />
         </div>
       )}
     </main>
