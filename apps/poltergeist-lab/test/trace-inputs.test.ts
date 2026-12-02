@@ -55,13 +55,30 @@ describe("trace inputs → experiment inputs", () => {
     }
   });
 
-  it("bundled pendulum demo traces replay to g within the manifest tolerance of 9.81", () => {
+  it("every bundled trace uses the standard axis-major channel layout", () => {
     for (const f of traceFiles) {
-      const t = load(f);
-      if (t["experiment"] !== "pendulum-g") continue;
-      const inputs = inputsFromTrace("pendulum-g", pendulumG.inputs, t["inputs"]);
-      const result = pendulumG.analyze(channelsFor(t, pendulumG.channels), inputs);
-      expect(Math.abs(result.measured - 9.81), `${f}: g = ${result.measured} ± ${result.uncertainty}`).toBeLessThanOrEqual(0.5);
+      const decoded = decodeTrace(load(f) as Parameters<typeof decodeTrace>[0]);
+      for (const ch of decoded.channels) {
+        expect(ch.data.length, `${f}/${ch.id}: data must be [axis][sample]`).toBeLessThanOrEqual(8);
+        for (const axis of ch.data) expect(axis.length, `${f}/${ch.id}: one value per timestamp`).toBe(ch.t.length);
+      }
+    }
+  });
+
+  it("every bundled demo trace replays through its experiment to the value the manifest promises", () => {
+    const manifest = load("bundled.json") as unknown as {
+      traces: { id: string; experiment: string; expected: { reference: number; tolerance: number }; cursed?: boolean }[];
+    };
+    for (const entry of manifest.traces) {
+      if (entry.cursed || entry.id.includes("cursed")) continue; // the cursed demo is meant to be refused
+      const exp = EXPERIMENTS.find((e) => e.id === entry.experiment);
+      expect(exp, `${entry.id}: unknown experiment ${entry.experiment}`).toBeDefined();
+      const t = load(`${entry.id}.seance`);
+      const result = exp!.analyze(channelsFor(t, exp!.channels), inputsFromTrace(exp!.id, exp!.inputs, t["inputs"]));
+      expect(
+        Math.abs(result.measured - entry.expected.reference),
+        `${entry.id}: measured ${result.measured} ± ${result.uncertainty}, expected ${entry.expected.reference} ± ${entry.expected.tolerance}`,
+      ).toBeLessThanOrEqual(entry.expected.tolerance);
     }
   });
 });

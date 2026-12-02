@@ -78,7 +78,6 @@ export function useGhostEar() {
   useEffect(() => {
     let traceUrl = "/traces/pendulum-iphone.seance";
     if (experiment === "free-fall") traceUrl = "/traces/freefall-50cm.seance";
-    else if (experiment === "singing-ruler") traceUrl = "/traces/ruler-steel.seance";
     else if (experiment === "spin-find-chip") traceUrl = "/traces/spin-find-chip-android.seance";
 
     fetch(traceUrl)

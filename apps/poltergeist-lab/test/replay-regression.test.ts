@@ -63,12 +63,15 @@ describe("replay regression: manifest integrity", () => {
 });
 
 describe("replay regression: experiment coverage", () => {
-  it("has at least one trace per MVP experiment", () => {
+  it("has at least one trace per motion experiment", () => {
     const manifest = loadManifest();
     const experiments = new Set(manifest.traces.map((t) => t.experiment));
     expect(experiments.has("pendulum-g")).toBe(true);
     expect(experiments.has("free-fall")).toBe(true);
-    expect(experiments.has("singing-ruler")).toBe(true);
+    expect(experiments.has("spin-find-chip")).toBe(true);
+    // singing-ruler needs an audio.spectrum recording. The old "ruler-steel" entry pointed at a
+    // background accelerometer trace (no audio, E = 0), so it was removed rather than kept as a fake demo.
+    // Add a real tools/sensor-probe ruler recording to fixtures/traces before listing it here.
   });
 
   it("has at least one cursed trace", () => {

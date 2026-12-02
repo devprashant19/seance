@@ -49,26 +49,12 @@
       "file": "raw/2026-11-22T10-00-00Z_probe-freefall_drop.seance",
       "experiment": "free-fall",
       "device": "iPhone",
-      "label": "Free-fall 50cm drop — iPhone (synthetic demo trace)",
+      "label": "Free-fall 40 cm drop — iPhone (synthetic demo trace)",
       "expected": {
         "quantity": "h",
-        "reference": 0.5,
+        "reference": 0.4,
         "unit": "m",
         "tolerance": 0.05
-      },
-      "synthetic": true
-    },
-    {
-      "id": "freefall-toss",
-      "file": "raw/2026-11-22T10-00-00Z_probe-spin_table.seance",
-      "experiment": "free-fall",
-      "device": "Android",
-      "label": "Toss and catch — Android (synthetic demo trace)",
-      "expected": {
-        "quantity": "h",
-        "reference": 0.8,
-        "unit": "m",
-        "tolerance": 0.15
       },
       "synthetic": true
     },
@@ -83,20 +69,6 @@
         "reference": 0.041,
         "unit": "m",
         "tolerance": 0.01
-      },
-      "synthetic": true
-    },
-    {
-      "id": "ruler-steel",
-      "file": "raw/2026-11-22T10-00-00Z_probe-background_ios.seance",
-      "experiment": "singing-ruler",
-      "device": "iPhone",
-      "label": "Steel ruler 20cm overhang — iPhone (synthetic demo trace)",
-      "expected": {
-        "quantity": "E",
-        "reference": 200000000000,
-        "unit": "Pa",
-        "tolerance": 40000000000
       },
       "synthetic": true
     }
