@@ -24,8 +24,7 @@ export async function recordTrace(input: RecordTraceInput): Promise<RecordTraceR
   const key = process.env["SEANCE_OBSERVER_KEY"] ?? "dev-only-not-a-secret";
 
   const id = createTraceId();
-  const timestamps: number[] = [];
-  const accelData: number[][] = [];
+  const store = new Map<string, RecordedChannel>();
 
   const { default: WebSocket } = await import("ws");
 
@@ -55,20 +54,14 @@ export async function recordTrace(input: RecordTraceInput): Promise<RecordTraceR
           if (msg.type === "batch" && senderId === input.spiritId) {
             if (msg.payload) {
               const decoded = decodeBatch(msg.payload);
-              const accel = decoded.channels["accel"] ?? decoded.channels["accelG"];
-              if (accel) {
-                for (let i = 0; i < accel.t.length; i++) {
-                  timestamps.push(accel.t[i]!);
-                  accelData.push(accel.values.map((axis) => axis[i] ?? 0));
-                }
+              for (const [chId, ch] of Object.entries(decoded.channels)) {
+                appendSamples(store, chId, Array.from(ch.t), ch.values.map((axis) => Array.from(axis)));
               }
             } else if (msg.channels) {
               const channels = msg.channels as Record<string, Array<{ t: number; v: number[] }>>;
-              for (const [, samples] of Object.entries(channels)) {
-                for (const s of samples) {
-                  timestamps.push(s.t);
-                  accelData.push(s.v);
-                }
+              for (const [chId, samples] of Object.entries(channels)) {
+                const axes = samples[0]?.v.length ?? 0;
+                appendSamples(store, chId, samples.map((x) => x.t), Array.from({ length: axes }, (_, a) => samples.map((x) => x.v[a] ?? 0)));
               }
             }
           }
@@ -91,22 +84,15 @@ export async function recordTrace(input: RecordTraceInput): Promise<RecordTraceR
     }
   });
 
-  const trace: GhostTrace = {
-    format: "seance-trace",
-    version: 1,
+  const trace = buildRecordedTrace(store, {
     id,
     label: input.label ?? `Recording of ${input.spiritId}`,
     experiment: input.experiment,
-    createdAt: new Date().toISOString(),
     spiritId: input.spiritId,
-    channels: [{
-      id: "accelG" as const,
-      unit: "m/s^2" as const,
-      axes: ["x", "y", "z"],
-      t: timestamps,
-      data: accelData,
-    }],
-  };
+    createdAt: new Date().toISOString(),
+  });
+  const primary = store.get("accelG") ?? store.get("accel") ?? [...store.values()][0];
+  const timestamps = primary?.t ?? [];
 
   const outDir = resolve(process.cwd(), "fixtures/traces");
   const outPath = resolve(outDir, `${id}.seance`);
@@ -121,4 +107,55 @@ export async function recordTrace(input: RecordTraceInput): Promise<RecordTraceR
     durationMs: timestamps.length > 1 ? timestamps[timestamps.length - 1]! - timestamps[0]! : 0,
     meanHz: timing.meanHz,
   };
+}
+
+/** One recorded channel, stored axis-major (data[axis][sample]) like every other .seance trace. */
+export interface RecordedChannel {
+  t: number[];
+  data: number[][];
+}
+
+/** Units for the phone-bridge channel ids. accel excludes gravity; accelG includes it. */
+const CHANNEL_UNITS: Record<string, string> = {
+  accelG: "m/s^2",
+  accel: "m/s^2",
+  gyro: "rad/s",
+  orientation: "rad",
+};
+
+/** Append one batch of samples for a channel, keeping the channel's own id and axis-major layout. */
+export function appendSamples(store: Map<string, RecordedChannel>, id: string, t: readonly number[], axes: readonly (readonly number[])[]): void {
+  let ch = store.get(id);
+  if (!ch) {
+    ch = { t: [], data: axes.map(() => []) };
+    store.set(id, ch);
+  }
+  for (let i = 0; i < t.length; i++) {
+    ch.t.push(t[i]!);
+    for (let a = 0; a < ch.data.length; a++) ch.data[a]!.push(axes[a]?.[i] ?? 0);
+  }
+}
+
+/** Build a seance-trace from recorded channels: every channel under its real id, axis-major. */
+export function buildRecordedTrace(
+  store: Map<string, RecordedChannel>,
+  meta: { id: string; label: string; experiment?: string; spiritId: string; createdAt: string },
+): GhostTrace {
+  const axisNames = (n: number) => (n === 3 ? ["x", "y", "z"] : Array.from({ length: n }, (_, i) => `a${i}`));
+  return {
+    format: "seance-trace",
+    version: 1,
+    id: meta.id,
+    label: meta.label,
+    experiment: meta.experiment,
+    createdAt: meta.createdAt,
+    spiritId: meta.spiritId,
+    channels: [...store.entries()].map(([chId, ch]) => ({
+      id: chId,
+      unit: CHANNEL_UNITS[chId] ?? "1",
+      axes: axisNames(ch.data.length),
+      t: ch.t,
+      data: ch.data,
+    })),
+  } as GhostTrace;
 }

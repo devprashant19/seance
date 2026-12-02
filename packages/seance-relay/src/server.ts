@@ -132,6 +132,12 @@ export function createRelay(config: RelayConfig = {}) {
       router.register(ws, roomCode, conn);
       socketRooms.set(ws, roomCode);
       sendJson(ws, { type: "welcome", roomCode, peerId: "observer", resumeToken: "" });
+      // Replay existing peers so the observer sees phones that joined before it connected.
+      for (const peer of room.peers.values()) {
+        if (peer.connected) {
+          sendJson(ws, { type: "peer-joined", peerId: peer.peerId, capabilities: peer.capabilities, name: peer.name, instrument: peer.instrument });
+        }
+      }
       return;
     }
 

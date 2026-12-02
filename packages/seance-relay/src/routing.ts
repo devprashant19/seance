@@ -87,6 +87,15 @@ export class Router {
     }
   }
 
+  sendToObservers(roomCode: string, msg: ServerMessage): void {
+    const sockets = this._roomSockets.get(roomCode);
+    if (!sockets) return;
+    for (const ws of sockets) {
+      const conn = this._connections.get(ws);
+      if (conn?.role === "observer") conn.send(msg);
+    }
+  }
+
   routeClientMessage(
     ws: WebSocket,
     roomCode: string,
@@ -118,6 +127,7 @@ export class Router {
         };
         if (conn.role === "peer") {
           this.sendToHost(roomCode, serverBatch);
+          this.sendToObservers(roomCode, serverBatch);
         } else {
           this.broadcastToRoom(roomCode, serverBatch, ws);
         }

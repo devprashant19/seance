@@ -145,6 +145,42 @@ describe("createRelay", () => {
       expect(batchMsg).toBeDefined();
     });
 
+    it("peer batch also reaches observers (what the MCP read_stream/record_trace tools listen to)", () => {
+      const hostWs = makeMockWs();
+      relay.handleUpgrade(hostWs);
+      sendMsg(hostWs, { type: "hello", version: 1, role: "host" });
+      const roomCode = (hostWs._sent[0] as any).roomCode;
+
+      const obsWs = makeMockWs();
+      relay.handleUpgrade(obsWs);
+      sendMsg(obsWs, { type: "hello", version: 1, role: "observer", roomCode });
+
+      const peerWs = makeMockWs();
+      relay.handleUpgrade(peerWs);
+      sendMsg(peerWs, { type: "hello", version: 1, role: "peer", roomCode });
+      sendMsg(peerWs, { type: "batch", payload: { seq: 1, channels: { accelG: { t: [0], data: [[0], [0], [9.81]] } } } });
+
+      expect(obsWs._sent.some((m) => m.type === "batch")).toBe(true);
+      expect(peerWs._sent.some((m) => m.type === "batch")).toBe(false);
+    });
+
+    it("an observer joining late is told about phones already in the room", () => {
+      const hostWs = makeMockWs();
+      relay.handleUpgrade(hostWs);
+      sendMsg(hostWs, { type: "hello", version: 1, role: "host" });
+      const roomCode = (hostWs._sent[0] as any).roomCode;
+
+      const peerWs = makeMockWs();
+      relay.handleUpgrade(peerWs);
+      sendMsg(peerWs, { type: "hello", version: 1, role: "peer", roomCode });
+
+      const obsWs = makeMockWs();
+      relay.handleUpgrade(obsWs);
+      sendMsg(obsWs, { type: "hello", version: 1, role: "observer", roomCode });
+
+      expect(obsWs._sent.some((m) => m.type === "peer-joined")).toBe(true);
+    });
+
     it("observer cannot send batches", () => {
       const hostWs = makeMockWs();
       relay.handleUpgrade(hostWs);

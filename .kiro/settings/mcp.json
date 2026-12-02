@@ -16,7 +16,11 @@
         "trace_stats",
         "read_stream",
         "run_experiment",
-        "compare_traces"
+        "compare_traces",
+        "record_trace",
+        "sensor_passport",
+        "extract_event_window",
+        "check_sync_skew"
       ]
     },
     "context7": {
@@ -28,7 +32,7 @@
       "args": [
         "@playwright/mcp@latest"
       ],
-      "disabled": true
+      "disabled": false
     }
   }
 }
