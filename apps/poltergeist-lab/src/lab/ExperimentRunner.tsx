@@ -18,6 +18,7 @@ import { GUIDES } from "./guides.js";
 import { Link } from "react-router-dom";
 import { toTimeSamples } from "seance-core/transports/phone-bridge";
 import type { ReplayPlayState } from "../replay/ReplayController.js";
+import { inputsFromTrace } from "./trace-inputs.js";
 
 export interface ReplayProps {
   readonly trace: Record<string, unknown>;
@@ -94,19 +95,7 @@ export function ExperimentRunner({
     if (!replay) return;
 
     // Extract inputs from trace metadata or fall back to experiment defaults
-    const traceInputs: Record<string, number> = {};
-    for (const spec of experiment.inputs) {
-      traceInputs[spec.key] = spec.defaultValue;
-    }
-    const rawInputs = replay.trace["inputs"] as Record<string, unknown> | undefined;
-    if (rawInputs && typeof rawInputs === "object") {
-      for (const [k, v] of Object.entries(rawInputs)) {
-        if (typeof v === "number") traceInputs[k] = v;
-        else if (v && typeof v === "object" && "value" in v && typeof (v as { value: unknown }).value === "number") {
-          traceInputs[k] = (v as { value: number }).value;
-        }
-      }
-    }
+    const traceInputs = inputsFromTrace(experiment.id, experiment.inputs, replay.trace["inputs"]);
 
     let decoded: ReturnType<typeof decodeTrace>;
     try {
