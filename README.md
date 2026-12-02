@@ -5,13 +5,13 @@
 [![CI](https://github.com/devprashant19/seance/actions/workflows/ci.yml/badge.svg)](https://github.com/devprashant19/seance/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
-- **Live demo:** {{LIVE_URL}}
-- **Demo video:** {{VIDEO_URL}}
+- **Live demo:** coming soon (see [`docs/deploy.md`](docs/deploy.md)); until then, run it locally with the Quickstart below
+- **Demo video:** coming soon on YouTube
 - **How Kiro built it:** [`docs/KIRO-WRITEUP.md`](docs/KIRO-WRITEUP.md)
 
 ## ⚡ Try it in 60 seconds
 
-1. Open **{{LIVE_URL}}** on your laptop.
+1. Open the live demo (or your local `http://localhost:5173`) on your laptop.
 2. Scan the on-screen QR code with your phone's camera (or tap **Try Replay Mode** if you only have a laptop).
 3. Tilt and shake your phone to possess the 3D ghost avatar in real time.
 4. Open **Poltergeist Lab** (`/lab`) to run an experiment and get an honest Physics Oracle verdict, or open **Banshee Choir** (`/choir/`) to sing together with your phone's orientation and touch.

@@ -2,7 +2,6 @@
 
 Séance (`packages/seance-core`, `apps/poltergeist-lab`, `apps/banshee-choir`) was built for **Kiroween 2026** (Skeleton Crew category) using Kiro's spec-driven workflow, custom agents, hooks, steering rules, property-based testing, and a custom 14-tool MCP server.
 
-> **To add by the owner:** Confirm which Kiro surfaces (`kiro-cli`, Kiro Web, or Kiro Crew) you personally invoked outside the recorded IDE sessions (`K0`–`K5`, `U0`–`U9`, `UPGRADE-LIVE` in `docs/kiro-journal.md`), and attach screenshots of hooks firing in `docs/evidence/kiro/`.
 
 ---
 
@@ -11,7 +10,7 @@ Séance (`packages/seance-core`, `apps/poltergeist-lab`, `apps/banshee-choir`) w
 The repo's commit journal (`docs/kiro-journal.md`) explicitly records **Kiro IDE** as the active surface for configuration audits (`K0`), spec-vs-code audits (`K1`), bundle splitting (`K5`), CI verification, the `U0`–`U9` accessibility/experiment expansion, and the `UPGRADE-LIVE` E2E pass. Historical phases `P1`–`P7` are marked `not recorded` in the journal to avoid guessing.
 
 What the repo configuration prepares for each surface:
-- **Kiro IDE:** Primary interactive workspace using `.kiro/specs/` (42 files), `.kiro/hooks/` (9 hooks triggered on `PostFileSave`, `PostToolUse`, and `PromptSubmit`), and `.kiro/settings/mcp.json`.
+- **Kiro IDE:** Primary interactive workspace using `.kiro/specs/` (45 spec documents), `.kiro/hooks/` (9 hooks triggered on `PostFileSave`, `PostToolUse`, and `PromptSubmit`), and `.kiro/settings/mcp.json`.
 - **Kiro CLI (`kiro-cli`):** `.kiro/agents/exorcist.json` explicitly targets headless execution (`"Runs well headless in kiro-cli"`) with `--offline` MCP fixtures for running property-based and replay regression tests without a live phone.
 - **Kiro Web / Crew:** No separate Web or Crew session logs are recorded in `docs/kiro-journal.md`; `.kiro/agents/` provides four specialized personas designed for parallel or delegated roles.
 
@@ -68,7 +67,7 @@ All **9 hooks** in `.kiro/hooks/` automate quality gates without manual reminder
 
 ## 4. Spec-Driven Development
 
-`.kiro/specs/` contains **42 specification files** across 16 spec folders:
+`.kiro/specs/` contains **45 specification files** across 21 spec folders:
 - **Core & app specs:** `seance-core`, `phone-bridge`, `avatars-and-moods`, `poltergeist-lab`, `banshee-choir`, `seance-mcp` (each with `requirements.md`, `design.md`, `tasks.md`).
 - **Experiment specs:** `pendulum-g`, `free-fall`, `singing-ruler`, `spin-find-chip` (`requirements.md` with metadata tables and `**Property:**` lines).
 - **Upgrade specs:** `u0-repair-and-foundations` through `u9-polish-evidence` (`requirements.md` + `tasks.md`).
@@ -114,7 +113,7 @@ Pairing `units.md` with `physics.md` (every result needs `value ± uncertainty`,
 
 ## 7. Property-Based Testing (`fast-check`)
 
-The repository currently runs **59 `fc.assert` properties** across `packages/` and `apps/` (61 test files, 404 total tests passing). Key guarded requirements include:
+The repository currently runs **62 `fc.assert` properties** across `packages/` and `apps/` (63 test files, 417 total tests passing). Key guarded requirements include:
 - **Units & DSP (`seance-core`):** unit conversion round-trips, filter stability/attenuation, FFT Parseval energy conservation, clock-skew bounds (`array.property.test.ts`), and photogate aliasing/uncertainty propagation (`photogate.property.test.ts`).
 - **Orientation & Avatars (`seance-avatars`):** 20+ quaternion properties (identity, continuity, unit-norm, slerp bounds) and Smoked Drum capacity/extremum preservation (`drum.property.test.ts`).
 - **Audio & Sonification (`seance-sonify`, `banshee-choir`):** monotonic pitch/tremolo mapping, `[220, 1320] Hz` bounds, limiter clamp `<= 0.5`.
@@ -140,3 +139,11 @@ This lets any web project import Séance's sensor-streaming and unit-checked phy
 ## 9. Honest Scope (Built Outside Kiro)
 
 Per `docs/kiro-journal.md` and the repo history, not every line was generated inside Kiro: Vite/CI debugging, standalone phone-bridge alignment fixes, UI/layout polish (such as responsive side-by-side animated demos and mobile CSS fixes), and manual hardware/browser verification were authored or refined directly outside Kiro sessions and then verified against the shared `pnpm typecheck` and `vitest` suite.
+
+The most recent additions were implemented **outside the Kiro IDE**, by a separate coding agent working from Kiro specs written first in `.kiro/specs/`:
+- the Oracle's "Too uncertain to judge" tier (R5.3, `P-LAB-7`);
+- the Motion Twin (`.kiro/specs/motion-twin/`);
+- the replay fix that maps recorded trace inputs (`L`, `h`) onto experiment inputs.
+
+Because those sessions ran outside Kiro, hooks H4/H5/H8 did not fire automatically. Their commands (`pnpm typecheck`, the property tests) were run by hand after each change instead.
+
