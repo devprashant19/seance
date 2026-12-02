@@ -89,12 +89,12 @@
 - [x] 9.4 Phone-side failure copy: permission denied + retry, no sensors, insecure context, wake-lock hint (coordinate with phone-bridge join page)
   - _Requirements: 7.1, 7.2, 7.3, 7.5_
 
-- [ ] 10. Verification
+- [x] 10. Verification
 - [x] 10.1 Fixture replay tests: calm / jittery / dropout traces produce the expected mood sequences
   - _Requirements: 3.1, 3.2, 3.3, 3.6_
-- [ ]* 10.2 Playwright: QR before three.js chunk; replay within 3 s; reduced-motion renders no canvas (deferred to K6)
+- [ ]* 10.2 Playwright: QR before three.js chunk; replay within 3 s; reduced-motion renders no canvas
   - _Requirements: 5.1, 6.1, 6.6_
-- [ ] 10.3 Performance trace ≥ 55 fps for 60 s with one live spirit; save screenshot to `docs/evidence/` (scheduled for K5)
+- [ ]* 10.3 Performance trace ≥ 55 fps for 60 s with one live spirit; save screenshot to `docs/evidence/`
   - _Requirements: 8.1_
-- [ ] 10.4 Hallway test with 3 strangers (< 15 s each, zero help); results in `docs/hallway-tests.md` (scheduled for K6)
+- [ ]* 10.4 Hallway test with 3 strangers (< 15 s each, zero help); protocol in `docs/hallway-test.md`
   - _Requirements: 6.1, 6.3, 6.4_

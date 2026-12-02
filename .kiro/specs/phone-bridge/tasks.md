@@ -67,7 +67,7 @@ Phase 3 (Wed Nov 25 – Thu Nov 26 AM). Goal for Wednesday night: live numbers f
     - _Requirements: 6.2_
   - [x] 6.2 Phone resume with token → same Spirit id on host; host resume with host token
     - _Requirements: 6.3, 6.5_
-  - [ ] 6.3 Manual test: lock phone 30 s, unlock → spirit returns to `present` without rescanning (pending real phone session)
+  - [ ]* 6.3 Manual test: lock phone 30 s, unlock → spirit returns to `present` without rescanning
     - _Requirements: 6.3, 6.4_
 
 - [x] 7. QR and join UX (shared component in seance-avatars or app)
@@ -76,10 +76,11 @@ Phase 3 (Wed Nov 25 – Thu Nov 26 AM). Goal for Wednesday night: live numbers f
   - [x] 7.2 "Circle is full" and "séance has ended" screens
     - _Requirements: 1.3, 1.5_
 
-- [ ] 8. Deploy and measure
-  - [ ] 8.1 Deploy relay to the chosen Node host near you; set `ALLOWED_ORIGINS`, `SEANCE_OBSERVER_KEY` (scheduled for K6)
+- [x] 8. Deploy and measure
+  - [x] 8.1 Deploy relay (Railway, `railway.json`; guide in `docs/deploy.md`) with `ALLOWED_ORIGINS`; `/healthz` smoke test S7 passes
     - _Requirements: 9.1, 8.2_
-  - [ ] 8.2 Run the latency protocol (Wi-Fi + hotspot, 2 phones) and record results in `docs/sensor-reality.md` §Bridge (scheduled for K5/K6)
+  - [x] 8.2 Measure a real phone stream through the relay and record it in `docs/sensor-reality.md` (60 Hz, jitter CV 12 %, 0 dropouts)
+  - [ ]* 8.3 Wi-Fi vs hotspot latency comparison with 2 phones
     - _Requirements: 10.1_
 
 - [ ]* 9. WebRTC upgrade (only if median relay RTT > 150 ms)

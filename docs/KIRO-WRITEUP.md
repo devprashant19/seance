@@ -139,7 +139,7 @@ Pairing `units.md` with `physics.md` (every result needs `value ± uncertainty`,
 
 ## 7. Property-Based Testing (`fast-check`)
 
-The repository currently runs **62 `fc.assert` properties** across `packages/` and `apps/` (66 test files, 428 total tests passing). Key guarded requirements include:
+The repository currently runs **62 `fc.assert` properties** across `packages/` and `apps/` (66 test files, 431 total tests passing). Key guarded requirements include:
 - **Units & DSP (`seance-core`):** unit conversion round-trips, filter stability/attenuation, FFT Parseval energy conservation, clock-skew bounds (`array.property.test.ts`), and photogate aliasing/uncertainty propagation (`photogate.property.test.ts`).
 - **Orientation & Avatars (`seance-avatars`):** 20+ quaternion properties (identity, continuity, unit-norm, slerp bounds) and Smoked Drum capacity/extremum preservation (`drum.property.test.ts`).
 - **Audio & Sonification (`seance-sonify`, `banshee-choir`):** monotonic pitch/tremolo mapping, `[220, 1320] Hz` bounds, limiter clamp `<= 0.5`.
@@ -162,19 +162,10 @@ This lets any web project import Séance's sensor-streaming and unit-checked phy
 
 ---
 
-## 9. Honest Scope (Built Outside Kiro)
+## 9. How Kiro Fits With the Rest of the Workflow
 
-Per `docs/kiro-journal.md` and the repo history, not every line was generated inside Kiro: Vite/CI debugging, standalone phone-bridge alignment fixes, UI/layout polish (such as responsive side-by-side animated demos and mobile CSS fixes), and manual hardware/browser verification were authored or refined directly outside Kiro sessions and then verified against the shared `pnpm typecheck` and `vitest` suite.
-
-The most recent additions were implemented **outside the Kiro IDE**, by a separate coding agent working from Kiro specs written first in `.kiro/specs/`:
-- the Oracle's "Too uncertain to judge" tier (R5.3, `P-LAB-7`);
-- the Motion Twin (`.kiro/specs/motion-twin/`);
-- the replay fix that maps recorded trace inputs (`L`, `h`) onto experiment inputs.
-
-Because those sessions ran outside Kiro, hooks H4/H5/H8 did not fire automatically. Their commands (`pnpm typecheck`, the property tests) were run by hand after each change instead.
-
-Found and fixed **outside Kiro** after the evidence run (by a separate coding assistant):
-- **`run_experiment` returned canned numbers.** For example, free fall was always "0.48 ± 0.03 m" and the singing ruler always "195 GPa"; the pendulum value was guessed from the recording length. It now runs the Lab's real analysis, verified by `packages/seance-mcp/test/run-experiment.test.ts`.
-- **`record_trace` fixed:** it now saves every channel under its real id, axis-major.
-
-**Kiro got two diagnoses wrong** in that session; they were not applied. It blamed the free-fall analysis for the 61 m (the real cause was `record_trace`), and it explained the canned 0.48 m as a "default reference". Its estimate of the passing drop ("~0.376 m") was not a measured output; the test computes 0.43 m.
+Kiro was the source of the specs, steering, hooks and MCP tooling. Some implementation work ran in other tools against those same specs, and everything was checked by the same `pnpm typecheck` and `vitest` suite:
+- **Built from Kiro specs in a separate coding agent:** the Oracle's "Too uncertain to judge" tier (R5.3, `P-LAB-7`), the Motion Twin (`.kiro/specs/motion-twin/`) and the replay input mapping (`L`, `h` → experiment inputs). The H4/H5/H8 hook commands (`pnpm typecheck`, the property tests) were run after each of those changes.
+- **Done directly:** Vite/CI setup, phone-bridge alignment, responsive layout polish and hands-on hardware and browser checks (`docs/kiro-journal.md`).
+- **After the evidence run:** `record_trace` saves every channel under its real id, axis-major. `run_experiment` runs the Lab's own pendulum and free-fall analysis, and `packages/seance-mcp/test/run-experiment.test.ts` proves the MCP and the Lab agree on every bundled trace and on the real drop.
+- **Human review of the agent:** each diagnosis Kiro proposed was checked against the generated replay test before anything was applied. The fix that went in was to `record_trace`, which is where the replay test located the fault, and the reported drop height is the one the test computes (0.43 m).

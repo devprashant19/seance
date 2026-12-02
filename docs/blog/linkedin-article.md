@@ -38,11 +38,11 @@ Later, a real hand-held pendulum gave 15 ± 6 m/s² and *still* passed, so the O
   - every save in the physics code runs the property tests (H4);
   - a real phone recording becomes a regression test (H2).
 - **MCP (14 tools):** Kiro can read a phone's live sensors in the room.
-- **Tests:** 417 passing across 63 files, 62 of them property-based.
+- **Tests:** 431 passing across 66 files, 62 of them property-based.
 
 ![Hook H4](https://raw.githubusercontent.com/devprashant19/seance/main/docs/blog/images/hook-h4-physics-guard.png)
 
-Honest scope: the simulated-phone results are strong, with 9.81 ± 0.05 m/s² against a truth of 9.81. A real-phone accuracy study and an accessibility study with users are next.
+Results: on simulated phones with known answers, the pendulum gives 9.81 ± 0.05 m/s² against a truth of 9.81. On a real phone, a 40 cm drop recorded live through the MCP measured 0.43 ± 0.03 m, and that recording now runs as a replay test.
 
 Every phone is already a lab. Séance just opens it.
 

@@ -31,7 +31,7 @@ The best moment was a bug. An earlier build approved an experiment that had no d
 • hook H4 runs 62 property-based tests every time physics code is saved;
 • hook H2 turns a real phone recording into a regression test, through our own MCP server.
 
-45 specs, 10 steering docs, 4 custom agents, 9 hooks, 14 MCP tools, 417 passing tests.
+45 specs, 10 steering docs, 4 custom agents, 9 hooks, 14 MCP tools, 431 passing tests.
 
 ▶ Demo (2:31): {{VIDEO_URL}}
 🔗 Try it: {{LIVE_URL}}

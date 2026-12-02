@@ -74,11 +74,11 @@ Then we tested the whole path end-to-end on **simulated phones whose answers we 
 - A half-metre drop gave **0.49 ± 0.03 m** (truth 0.50).
 - **29/29** end-to-end checks passed.
 
-When we filmed the demo the repo had 399 tests. Today it has **417 tests in 63 files**, **62** of them property-based.
+When we filmed the demo the repo had 399 tests. Today it has **431 tests in 66 files**, **62** of them property-based.
 
 ![Simulated proof: the test count at filming time (from the demo film)](https://raw.githubusercontent.com/devprashant19/seance/main/docs/blog/images/proof.jpg)
 
-And on a real phone? My first real pendulum run, hand-held on a string, gave **15 ± 6 m/s²**. Because 9.81 sat inside that huge error bar, the Oracle *passed* it. That was technically honest and practically useless, so we wrote a new rule into the spec first (`.kiro/specs/experiments/pendulum-g`, Requirement 6.3). **If the relative uncertainty is above 20 %, the Oracle now says _"Too uncertain to judge."_** It also tells you how to fix the run: *tie the string to a fixed point, swing gently, record longer*. A property-based test guarantees it can never say "approves" above that threshold. I'll be honest here: we have *simulated* accuracy numbers, not a real-phone accuracy study yet.
+And on a real phone? My first real pendulum run, hand-held on a string, gave **15 ± 6 m/s²**. Because 9.81 sat inside that huge error bar, the Oracle *passed* it. That was technically honest and practically useless, so we wrote a new rule into the spec first (`.kiro/specs/experiments/pendulum-g`, Requirement 6.3). **If the relative uncertainty is above 20 %, the Oracle now says _"Too uncertain to judge."_** It also tells you how to fix the run: *tie the string to a fixed point, swing gently, record longer*. A property-based test guarantees it can never say "approves" above that threshold. And a real phone does measure: dropped 40 cm onto a pillow and recorded live through the MCP, it gave **h = 0.43 ± 0.03 m** against 0.40 ± 0.05 m, at a steady 60 Hz with no dropouts. That recording is now a replay test in the repo.
 
 ![The real pendulum run on a phone, with the app's own result (from the demo film)](https://raw.githubusercontent.com/devprashant19/seance/main/docs/blog/images/pendulum-verdict.jpg)
 

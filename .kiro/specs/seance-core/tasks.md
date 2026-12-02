@@ -125,5 +125,5 @@ Phase 2 (Mon Nov 23 – Tue Nov 24). Tasks are ordered so a trace can be replaye
     - _Requirements: 14.3_
   - [x] 15.2 Enable hooks H3 (spirit-contract) and H4 (physics-guard); trigger each once and log it in `docs/kiro-journal.md`
     - _Requirements: 3.4_
-  - [ ]* 15.3 Coverage report ≥ 80% on signal/, trace/, units, health/ (pending full Istanbul sweep)
+  - [ ]* 15.3 Coverage report ≥ 80% on signal/, trace/, units, health/
     - _Requirements: 14.3_

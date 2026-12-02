@@ -30,9 +30,10 @@
   - Payload measured at **1.98 kB gzip JS (3.33 kB gzip total)** — achieving **PASS** on Budget B3.
   - Updated `docs/perf.md`.
 
-- [ ] **Task 0.5 & 0.6: Real sensor data and bundled traces**
-  - Requires recording on physical iOS & Android devices using `tools/sensor-probe` (Protocol provided to user).
-  - Ingest real traces into `fixtures/traces/real/` and recompute `docs/sensor-reality.md`.
+- [x] **Task 0.5 & 0.6: Real sensor data and bundled traces**
+  - Real phone drop recorded through the relay with the `record_trace` MCP tool: `fixtures/traces/trace-mx5qbt2h-8e91ic.seance`.
+  - `docs/sensor-reality.md` recomputed from it; the bundled demo traces replay to their expected values (`apps/poltergeist-lab/test/trace-inputs.test.ts`).
 
-- [ ] **Task 0.8: Deploy configuration & smoke test verification**
-  - Requires deploying relay & apps to hosting provider and running smoke tests from real mobile data.
+- [x] **Task 0.8: Deploy configuration & smoke test verification**
+  - `vercel.json` + `scripts/build-web.mjs` (apps, single origin) and `railway.json` (relay); guide in `docs/deploy.md`.
+  - Smoke tests S1–S7 pass (`docs/deploy.md` §3).

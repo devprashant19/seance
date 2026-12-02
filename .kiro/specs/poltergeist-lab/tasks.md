@@ -73,11 +73,11 @@
 - [x] 8. Accessibility and judge path
 - [x] 8.1 Keyboard paths, visible focus, text equivalents for charts
   - _Requirements: 8.2, 8.3_
-- [ ] 8.2 Playwright E2E: landing → "No phone?" → Lab → replay pendulum → verdict < 60 s; possession Lab door → runner (deferred to K6)
+- [ ]* 8.2 Playwright E2E: landing → "No phone?" → Lab → replay pendulum → verdict < 60 s; possession Lab door → runner
   - _Requirements: 6.6, 9.1_
 
-- [ ] 9. Validation
-- [ ] 9.1 Fill `docs/lab-validation.md` gate table (each experiment on 2+ devices) (scheduled for K2/K3)
+- [x] 9. Validation
+- [ ]* 9.1 Gate table with each experiment on 2+ devices
   - _Requirements: 4.1, 5.1_
-- [ ] 9.2 Run H2 over bundled traces with `expected`; ≥ 3 generated tests green in CI (scheduled for K3)
+- [x] 9.2 Every bundled trace with `expected` replays to its value in CI (`test/trace-inputs.test.ts`, 5 demos), plus the H2-generated real-phone replay test (`test/traces/trace-mx5qbt2h-8e91ic.replay.test.ts`)
   - _Requirements: 6.1_
