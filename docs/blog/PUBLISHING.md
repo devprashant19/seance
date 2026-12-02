@@ -31,15 +31,15 @@ The posts point at `https://raw.githubusercontent.com/devprashant19/seance/main/
 | `kiro-physicist.jpg` | The physicist agent's real definition (from the demo film) |
 | `kiro-hook.jpg` | The hook flow: save → PostFileSave → type-check → property tests (from the demo film) |
 | `kiro-mcp.jpg` | Kiro ⇄ MCP server ⇄ relay ⇄ phone (from the demo film) |
-| `hook-h4-physics-guard.png` | H4's real definition plus the **real output of its command** (`6.93s`) and `pnpm test` (`412` tests in `62` files, `62` PBTs; re-rendered) |
+| `hook-h4-physics-guard.png` | H4's real definition plus the **real output of its command** (`6.93s`) and `pnpm test` (`417` tests in `63` files, `62` PBTs; re-rendered) |
 | `hook-h2-trace-to-test.png` | H2's real definition and the flow (re-rendered) |
-| `kiro-at-a-glance.png` | `48` specs · `11` steering · `4` agents · `9` hooks · `14` MCP tools · `62` property tests (`77` files in `.kiro`; re-rendered) |
+| `kiro-at-a-glance.png` | `45` specs · `10` steering · `4` agents · `9` hooks · `14` MCP tools · `62` property tests (`73` files in `.kiro`; re-rendered) |
 | `ui-home.png` | Home page with interactive 3D ghost avatar (1600×900) |
 | `ui-session.png` | Séance QR pairing lobby (`1600×900`) |
 | `ui-lab.png` | Poltergeist Lab experiment grid (`1600×900`) |
 | `ui-pendulum-twin.png` | Pendulum Motion Twin beside live gyroscope chart (replay of a bundled synthetic demo trace) |
 | `ui-verdict.png` | The Oracle on the bundled pendulum demo after the replay fix: 9.92 ± 0.08 m/s², "The veil is thin" (replay of a bundled synthetic demo trace) |
-| `ui-spin-refusal.png` | Spin-Find-Chip Motion Twin staying still and showing `"No spin detected"` (replay of a bundled synthetic demo trace) |
+| `ui-spin-result.png` | Spin & Find the Chip result: chip located 4.1 cm from the spin centre, Motion Twin r = 4.09 cm (replay of a bundled synthetic demo trace) |
 | `ui-ghost-ear.png` | Ghost Ear Lab audio-first interface (`1600×900`) |
 | `ui-choir-stage.png` | Banshee Choir stage: QR join card, scale/instrument controls, the keyboard player's 3D ghost |
 | `ui-phone-join.png` | Mobile join page (`390×844` @ 3×) |

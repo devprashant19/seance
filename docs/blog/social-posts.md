@@ -16,7 +16,7 @@ So we took its yes away. No data → no verdict. Error bar over 20% → "Too unc
 Kiro hook H4: every save in the physics code type-checks units and runs the property tests. H2 turns a real phone recording (via our MCP tool record_trace) into a regression test.
 
 **5/** (image: `images/skeleton-crew-architecture.png`)
-Skeleton Crew: one sensor core, two apps: a physics lab (with a live sensor-driven Motion Twin) and a ghost choir where every phone sings. 48 specs · 9 hooks · 4 agents · 14 MCP tools · 412 tests.
+Skeleton Crew: one sensor core, two apps: a physics lab (with a live sensor-driven Motion Twin) and a ghost choir where every phone sings. 45 specs · 9 hooks · 4 agents · 14 MCP tools · 417 tests.
 Demo: {{VIDEO_URL}}
 Code: https://github.com/devprashant19/seance
 
@@ -31,7 +31,7 @@ The best moment was a bug. An earlier build approved an experiment that had no d
 • hook H4 runs 62 property-based tests every time physics code is saved;
 • hook H2 turns a real phone recording into a regression test, through our own MCP server.
 
-48 specs, 11 steering docs, 4 custom agents, 9 hooks, 14 MCP tools, 412 passing tests.
+45 specs, 10 steering docs, 4 custom agents, 9 hooks, 14 MCP tools, 417 passing tests.
 
 ▶ Demo (2:31): {{VIDEO_URL}}
 🔗 Try it: {{LIVE_URL}}

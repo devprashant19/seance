@@ -31,14 +31,14 @@ Later, a real hand-held pendulum gave 15 ± 6 m/s² and *still* passed, so the O
 ![The refusal](https://raw.githubusercontent.com/devprashant19/seance/main/docs/blog/images/stamp.jpg)
 
 ## What Kiro changed for me
-- **Specs first (48 docs):** writing down what the right answer is, and how wrong it may be, before code.
-- **Steering (11 docs):** `units.md` made bare numbers a review failure.
+- **Specs first (45 docs):** writing down what the right answer is, and how wrong it may be, before code.
+- **Steering (10 docs):** `units.md` made bare numbers a review failure.
 - **Custom agents (4):** a physicist that "refuses unitless physics".
 - **Agent hooks (9):**
   - every save in the physics code runs the property tests (H4);
   - a real phone recording becomes a regression test (H2).
 - **MCP (14 tools):** Kiro can read a phone's live sensors in the room.
-- **Tests:** 412 passing across 62 files, 62 of them property-based.
+- **Tests:** 417 passing across 63 files, 62 of them property-based.
 
 ![Hook H4](https://raw.githubusercontent.com/devprashant19/seance/main/docs/blog/images/hook-h4-physics-guard.png)
 

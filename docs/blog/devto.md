@@ -68,7 +68,7 @@ So we took its yes away. The rule is now part of the spec and is enforced by tes
 
 ![No spin detected: the verdict flips and the refusal is stamped (from the demo film)](https://raw.githubusercontent.com/devprashant19/seance/main/docs/blog/images/stamp.jpg)
 
-![Spin-Find-Chip Motion Twin staying still and showing "No spin detected" — replay of a bundled synthetic demo trace](https://raw.githubusercontent.com/devprashant19/seance/main/docs/blog/images/ui-spin-refusal.png)
+![Spin & Find the Chip: the Oracle locates the motion-sensor chip 4.1 cm from the spin centre (51 mm from the left, 35 mm from the top) and the Motion Twin shows r = 4.09 cm — replay of a bundled synthetic demo trace](https://raw.githubusercontent.com/devprashant19/seance/main/docs/blog/images/ui-spin-result.png)
 *When no spin is detected, the Motion Twin stays still and displays the refusal state (replay of a bundled synthetic demo trace).*
 
 ![The three rules (from the demo film)](https://raw.githubusercontent.com/devprashant19/seance/main/docs/blog/images/rules.jpg)
@@ -78,7 +78,7 @@ Then we tested the whole path end-to-end on **simulated phones whose answers we 
 - A half-metre drop gave **0.49 ± 0.03 m** (truth 0.50).
 - **29/29** end-to-end checks passed.
 
-When we filmed the demo the repo had 399 tests. Today it has **412 tests in 62 files**, **62** of them property-based.
+When we filmed the demo the repo had 399 tests. Today it has **417 tests in 63 files**, **62** of them property-based.
 
 ![Simulated proof: the test count at filming time (from the demo film)](https://raw.githubusercontent.com/devprashant19/seance/main/docs/blog/images/proof.jpg)
 
@@ -90,9 +90,9 @@ And on a real phone? My first real pendulum run, hand-held on a string, gave **1
 
 ## How Kiro built it
 
-![Kiro at a glance: 48 specs, 11 steering docs, 4 agents, 9 hooks, 14 MCP tools, 62 property tests](https://raw.githubusercontent.com/devprashant19/seance/main/docs/blog/images/kiro-at-a-glance.png)
+![Kiro at a glance: 45 specs, 10 steering docs, 4 agents, 9 hooks, 14 MCP tools, 62 property tests](https://raw.githubusercontent.com/devprashant19/seance/main/docs/blog/images/kiro-at-a-glance.png)
 
-### 1. Specs before code (48 spec documents)
+### 1. Specs before code (45 spec documents)
 
 Every package and every experiment started as a Kiro spec: `requirements.md` → `design.md` → `tasks.md`. The pendulum spec, for example, states what is measured, the small-angle model and its validity range, the uncertainty budget, and which hook scaffolds the code when the spec is saved.
 
@@ -100,7 +100,7 @@ Every package and every experiment started as a Kiro spec: `requirements.md` →
 
 Writing the spec first changed the bug count more than anything else. Vibe-coding a physics experiment produces code that *runs*. A spec forces you to say **what the right answer is and how wrong it's allowed to be**, which is exactly what a test needs.
 
-### 2. Steering (11 docs)
+### 2. Steering (10 docs)
 
 `.kiro/steering/` holds `physics.md`, `units.md`, `testing.md`, `audio.md`, `transports.md` and more. The one that paid off most was **`units.md`**: every physical value crossing a module boundary must be a typed `Quantity`, never a bare `number`. Kiro follows that in every task.
 
