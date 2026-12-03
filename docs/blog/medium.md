@@ -3,9 +3,9 @@
 ### Séance: one QR scan turns any phone into a unit-checked physics lab and a multiplayer ghost choir. Built spec-first in Kiro for Kiroween 2026.
 
 > *This post is written as part of the **Kiroween 2026** hackathon (category: **Skeleton Crew**).*
-> **Try it:** {{LIVE_URL}} · **Code:** https://github.com/devprashant19/seance · **Demo video (2:31):** {{VIDEO_URL}}
+> **Try it:** https://seance-kiro.vercel.app · **Code:** https://github.com/devprashant19/seance · **Demo video (2:31):** https://youtu.be/wdTlGj5SruA
 
-{{VIDEO_URL}}
+https://youtu.be/wdTlGj5SruA
 
 ## The problem: a lab that was in everyone's pocket
 
@@ -65,7 +65,7 @@ So we took its yes away. The rule is now part of the spec and is enforced by tes
 ![No spin detected: the verdict flips and the refusal is stamped (from the demo film)](https://raw.githubusercontent.com/devprashant19/seance/main/docs/blog/images/stamp.jpg)
 
 ![Spin & Find the Chip: the Oracle locates the motion-sensor chip 4.1 cm from the spin centre (51 mm from the left, 35 mm from the top) and the Motion Twin shows r = 4.09 cm — replay of a bundled synthetic demo trace](https://raw.githubusercontent.com/devprashant19/seance/main/docs/blog/images/ui-spin-result.png)
-*When no spin is detected, the Motion Twin stays still and displays the refusal state (replay of a bundled synthetic demo trace).*
+*Spin & Find the Chip locating the IMU 4.1 cm from the spin centre, with Motion Twin showing r = 4.09 cm (replay of a bundled synthetic demo trace).*
 
 ![The three rules (from the demo film)](https://raw.githubusercontent.com/devprashant19/seance/main/docs/blog/images/rules.jpg)
 
@@ -161,7 +161,7 @@ At `/hear`, **Ghost Ear Lab** turns the physics experiments into an audio-first,
 
 ## Try it
 
-1. Open **{{LIVE_URL}}** on a laptop.
+1. Open **https://seance-kiro.vercel.app** on a laptop (hosted on Vercel, backed by `seance-relay` on AWS EC2 + CloudFront `wss://`).
 2. Scan the QR with your phone and type a name.
 3. Tilt and shake, then open the Lab or the Choir at `/choir/`.
 

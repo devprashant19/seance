@@ -1,10 +1,12 @@
 # Social posts (Social Blitz Prize: the hashtag must come FIRST)
 
-## X / Twitter: thread (attach the image named under each post)
+## X / Twitter: thread (YouTube video in post 1, then attach the image named under each post)
 
-**1/** (image: `images/cover.jpg`)
-#KiroweenHackathon26 My favourite thing about Kiro: agent hooks that run my property tests on every save. So my phone physics lab can't quietly lie anymore. 👻
-Séance: scan a QR and any phone becomes a lab. {{LIVE_URL}}
+**1/** (YouTube video: `https://youtu.be/wdTlGj5SruA` — or upload the video directly)
+#KiroweenHackathon26 My favourite thing about Kiro: agent hooks that run my property tests on every save so my phone physics lab can't quietly lie anymore. 👻
+
+▶ Demo (2:31): https://youtu.be/wdTlGj5SruA
+🔗 Try it: https://seance-kiro.vercel.app
 
 **2/** (image: `images/earlier-build.jpg`)
 An earlier build ran a spin experiment with NO data and said "Newton approves · error 0.00%". Zero against zero. 😬
@@ -16,9 +18,10 @@ So we took its yes away. No data → no verdict. Error bar over 20% → "Too unc
 Kiro hook H4: every save in the physics code type-checks units and runs the property tests. H2 turns a real phone recording (via our MCP tool record_trace) into a regression test.
 
 **5/** (image: `images/skeleton-crew-architecture.png`)
-Skeleton Crew: one sensor core, two apps: a physics lab (with a live sensor-driven Motion Twin) and a ghost choir where every phone sings. 45 specs · 9 hooks · 4 agents · 14 MCP tools · 417 tests.
-Demo: {{VIDEO_URL}}
-Code: https://github.com/devprashant19/seance
+Skeleton Crew: one sensor core, two apps — a physics lab (with a live Motion Twin) and a ghost choir where every phone sings. 45 specs · 9 hooks · 4 agents · 14 MCP tools.
+
+🔗 https://seance-kiro.vercel.app
+💻 https://github.com/devprashant19/seance
 
 ## LinkedIn: feed post (attach `images/cover.jpg` or the video)
 
@@ -33,8 +36,8 @@ The best moment was a bug. An earlier build approved an experiment that had no d
 
 45 specs, 10 steering docs, 4 custom agents, 9 hooks, 14 MCP tools, 431 passing tests.
 
-▶ Demo (2:31): {{VIDEO_URL}}
-🔗 Try it: {{LIVE_URL}}
+▶ Demo (2:31): https://youtu.be/wdTlGj5SruA
+🔗 Try it: https://seance-kiro.vercel.app
 💻 Code: https://github.com/devprashant19/seance
 
 #Kiro #Hackathon #PhysicsEducation #WebDev #OpenSource

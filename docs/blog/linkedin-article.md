@@ -2,7 +2,7 @@
 
 *Written as part of the Kiroween 2026 hackathon (Skeleton Crew category).*
 
-**Try it:** {{LIVE_URL}} · **Demo (2:31):** {{VIDEO_URL}} · **Code:** https://github.com/devprashant19/seance
+**Try it:** https://seance-kiro.vercel.app · **Demo (2:31):** https://youtu.be/wdTlGj5SruA · **Code:** https://github.com/devprashant19/seance
 
 ![Séance end card](https://raw.githubusercontent.com/devprashant19/seance/main/docs/blog/images/cover.jpg)
 
