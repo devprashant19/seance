@@ -5,7 +5,7 @@ Turn any phone into a unit-checked physics instrument and a multiplayer ghost ch
 [![CI](https://github.com/devprashant19/seance/actions/workflows/ci.yml/badge.svg)](https://github.com/devprashant19/seance/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
-**Start here:** [Try it live](https://seance-kiro.vercel.app) · [Demo video (2:31)](https://youtu.be/wdTlGj5SruA) · [How Kiro built it](docs/KIRO-WRITEUP.md) · [dev.to post](https://dev.to/dev_prashant_08f09e5e8c7b/my-phone-physics-lab-lied-to-me-so-i-made-kiro-keep-it-honest-359a) · [Hashnode post](https://kiro-hackathon.hashnode.dev/my-phone-physics-lab-lied-to-me-so-i-made-kiro-keep-it-honest) · [X thread](https://x.com/devprashant19/status/2128557763722989826)
+**Start here:** [Try it live](https://seance-kiro.vercel.app) · [Demo video (2:31)](https://youtu.be/wdTlGj5SruA) · [How Kiro built it](docs/KIRO-WRITEUP.md) · [dev.to post](https://dev.to/dev_prashant_08f09e5e8c7b/my-phone-physics-lab-lied-to-me-so-i-made-kiro-keep-it-honest-359a) · [Hashnode post](https://kiro-hackathon.hashnode.dev/my-phone-physics-lab-lied-to-me-so-i-made-kiro-keep-it-honest) · [X thread](https://x.com/devprashant19/status/2128557763722989826) · [LinkedIn](https://lnkd.in/p/gM4DF84v)
 
 Built for **Kiroween 2026** (Skeleton Crew category).
 
