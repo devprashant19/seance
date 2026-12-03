@@ -4,7 +4,7 @@ Séance (`packages/seance-core`, `apps/poltergeist-lab`, `apps/banshee-choir`) w
 
 - **Live demo:** [https://seance-kiro.vercel.app](https://seance-kiro.vercel.app) (frontend on Vercel; `seance-relay` on AWS EC2 + CloudFront `wss://d2o4gc0z53p6sc.cloudfront.net`)
 - **Demo video (2:31):** [https://youtu.be/wdTlGj5SruA](https://youtu.be/wdTlGj5SruA)
-- **Blog posts:** [dev.to](https://dev.to/dev_prashant_08f09e5e8c7b/my-phone-physics-lab-lied-to-me-so-i-made-kiro-keep-it-honest-359a) · [Hashnode](https://kiro-hackathon.hashnode.dev/my-phone-physics-lab-lied-to-me-so-i-made-kiro-keep-it-honest)
+- **Blog posts:** [dev.to](https://dev.to/dev_prashant_08f09e5e8c7b/my-phone-physics-lab-lied-to-me-so-i-made-kiro-keep-it-honest-359a) · [Hashnode](https://kiro-hackathon.hashnode.dev/my-phone-physics-lab-lied-to-me-so-i-made-kiro-keep-it-honest) · [Medium](https://medium.com/@puneetjnv28/my-phone-physics-lab-lied-to-me-so-i-made-kiro-keep-it-honest-865baa26fa82)
 - **X thread:** [https://x.com/devprashant19/status/2128557763722989826](https://x.com/devprashant19/status/2128557763722989826)
 - **LinkedIn:** [https://lnkd.in/p/gM4DF84v](https://lnkd.in/p/gM4DF84v)
 
