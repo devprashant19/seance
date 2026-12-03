@@ -1,10 +1,17 @@
-# Séance
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="Séance: The phone lab you can see, hear, and trust." width="100%" />
+</p>
 
-**Turn any phone into a unit-checked physics instrument and a multiplayer ghost choir with one QR scan.**
-*Or replay recorded sensor traces on a laptop with no phone at all.*
+<p align="center">
+  <a href="https://github.com/devprashant19/seance/actions/workflows/ci.yml"><img src="https://github.com/devprashant19/seance/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT" />
+  <img src="https://img.shields.io/badge/TypeScript-7.x-blue.svg" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/pnpm-10.20-orange.svg" alt="pnpm" />
+  <img src="https://img.shields.io/badge/Tests-66%20files%20%7C%20428%20passed-brightgreen.svg" alt="Tests: 66 files | 428 passed" />
+</p>
 
-[![CI](https://github.com/devprashant19/seance/actions/workflows/ci.yml/badge.svg)](https://github.com/devprashant19/seance/actions/workflows/ci.yml)
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+> **Every smartphone already carries a 6-axis IMU, microphone, and camera — yet physics classrooms still lack calibrated, accessible lab instruments.**  
+> **Séance** turns any phone browser into a 60–200 Hz measurement peripheral paired with a laptop display in five seconds, propagating real SI uncertainties and supporting offline replay, webcam photogates, and auditory-first experimentation.
 
 Most schools have no physics lab, yet almost every student carries an accelerometer, gyroscope, microphone, and camera. Existing sensor apps dump raw CSV numbers with no SI unit checks, no error propagation, and no refusal when the data is junk.
 
@@ -15,6 +22,12 @@ Séance fixes both at the architecture level: **every sensor stream enters as a 
 **Start here:** [Try it live](https://seance-kiro.vercel.app) · [Demo video (2:31)](https://youtu.be/wdTlGj5SruA) · [Screenshots](#what-it-looks-like) · [Run it](#run-it-locally) · [Prove it](#prove-it-rather-than-read-about-it) · [AWS + Vercel](#live-deployment-vercel--aws) · [How Kiro built it](docs/KIRO-WRITEUP.md) · [dev.to](https://dev.to/dev_prashant_08f09e5e8c7b/my-phone-physics-lab-lied-to-me-so-i-made-kiro-keep-it-honest-359a) · [Hashnode](https://kiro-hackathon.hashnode.dev/my-phone-physics-lab-lied-to-me-so-i-made-kiro-keep-it-honest) · [Medium](https://medium.com/@puneetjnv28/my-phone-physics-lab-lied-to-me-so-i-made-kiro-keep-it-honest-865baa26fa82) · [X](https://x.com/devprashant19/status/2128557763722989826) · [LinkedIn](https://lnkd.in/p/gM4DF84v)
 
 Built for **Kiroween 2026** (Skeleton Crew category).
+
+---
+
+## Demo Video
+
+[![Watch the Séance Demo](https://img.youtube.com/vi/wdTlGj5SruA/maxresdefault.jpg)](https://youtu.be/wdTlGj5SruA)
 
 ---
 
