@@ -1,23 +1,37 @@
 # Séance
 
-Turn any phone into a unit-checked physics instrument and a multiplayer ghost choir with one QR scan—or replay recorded traces on a laptop with no phone at all.
+**Turn any phone into a unit-checked physics instrument and a multiplayer ghost choir with one QR scan.**
+*Or replay recorded sensor traces on a laptop with no phone at all.*
 
 [![CI](https://github.com/devprashant19/seance/actions/workflows/ci.yml/badge.svg)](https://github.com/devprashant19/seance/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
-
-**Start here:** [Try it live](https://seance-kiro.vercel.app) · [Demo video (2:31)](https://youtu.be/wdTlGj5SruA) · [How Kiro built it](docs/KIRO-WRITEUP.md) · [dev.to post](https://dev.to/dev_prashant_08f09e5e8c7b/my-phone-physics-lab-lied-to-me-so-i-made-kiro-keep-it-honest-359a) · [Hashnode post](https://kiro-hackathon.hashnode.dev/my-phone-physics-lab-lied-to-me-so-i-made-kiro-keep-it-honest) · [X thread](https://x.com/devprashant19/status/2128557763722989826) · [LinkedIn](https://lnkd.in/p/gM4DF84v)
-
-Built for **Kiroween 2026** (Skeleton Crew category).
-
----
-
-## The problem
 
 Most schools have no physics lab, yet almost every student carries an accelerometer, gyroscope, microphone, and camera. Existing sensor apps dump raw CSV numbers with no SI unit checks, no error propagation, and no refusal when the data is junk.
 
 In an earlier build of Séance, running the spin experiment with **no spin at all** made the verdict say `Newton approves · Error 0.00 %`—zero divided by zero, marked as a pass. Later, a shaky hand-held pendulum run gave `15 ± 6 m/s²` and still passed because `9.81` sat inside a ±40% error bar.
 
-Séance fixes both at the architecture level: every sensor stream enters as a typed `Quantity<U>` with explicit SI units and uncertainty, and the Oracle refuses to pass any run with missing motion, missing reference values, or relative uncertainty above **20%**.
+Séance fixes both at the architecture level: **every sensor stream enters as a typed `Quantity<U>` with explicit SI units and uncertainty, and the Oracle refuses to pass any run with missing motion, missing reference values, or relative uncertainty above 20%.** It is a teaching instrument and multiplayer synth, not a certified metrology lab.
+
+**Start here:** [Try it live](https://seance-kiro.vercel.app) · [Demo video (2:31)](https://youtu.be/wdTlGj5SruA) · [Screenshots](#what-it-looks-like) · [Run it](#run-it-locally) · [Prove it](#prove-it-rather-than-read-about-it) · [AWS + Vercel](#live-deployment-vercel--aws) · [How Kiro built it](docs/KIRO-WRITEUP.md) · [dev.to](https://dev.to/dev_prashant_08f09e5e8c7b/my-phone-physics-lab-lied-to-me-so-i-made-kiro-keep-it-honest-359a) · [Hashnode](https://kiro-hackathon.hashnode.dev/my-phone-physics-lab-lied-to-me-so-i-made-kiro-keep-it-honest) · [X](https://x.com/devprashant19/status/2128557763722989826) · [LinkedIn](https://lnkd.in/p/gM4DF84v)
+
+Built for **Kiroween 2026** (Skeleton Crew category).
+
+---
+
+## What it looks like
+
+All screenshots below are real Playwright captures of the running app (source in [`docs/blog/src/capture-app.mjs`](docs/blog/src/capture-app.mjs) and [`docs/blog/src/cards.html`](docs/blog/src/cards.html)). Replay captures use the bundled synthetic demo traces and are marked as such.
+
+| | |
+| :--- | :--- |
+| ![Home page showing the Séance hero and interactive 3D ghost avatar](docs/blog/images/ui-home.png) | ![Séance QR pairing lobby with 4-letter room code and live 3D ghost](docs/blog/images/ui-session.png) |
+| **Home and 3D ghost avatar.** Entry point to live phone pairing or offline Replay Mode; the 3D ghost mirrors live phone tilt and shake. | **QR pairing lobby (`/session`).** Scanning the QR opens a 3.38 kB web page on any phone over `wss://` with zero app install. |
+| ![Pendulum Motion Twin beside the live gyroscope chart during replay](docs/blog/images/ui-pendulum-twin.png) | ![Physics Oracle verdict card showing 9.92 plus or minus 0.08 metres per second squared](docs/blog/images/ui-verdict.png) |
+| **Motion Twin (`ui-pendulum-twin.png`).** Reconstructs the pendulum swing from gyroscope samples beside a toggleable `Model` overlay (replay of a bundled synthetic demo trace). | **Physics Oracle verdict.** Reports `9.92 ± 0.08 m/s²`, z-score, and uncertainty budget instead of hiding error bars (replay of a bundled synthetic demo trace). |
+| ![Spin and Find the Chip result locating the IMU 4.1 cm from spin centre](docs/blog/images/ui-spin-result.png) | ![Banshee Choir stage with QR join card, scale controls, and singing 3D ghost](docs/blog/images/ui-choir-stage.png) |
+| **Spin and Find the Chip.** Locates the phone's IMU chip `4.1 cm` from spin centre with Motion Twin `r = 4.09 cm` (replay of a bundled synthetic demo trace). | **Banshee Choir (`/choir/`).** Body two on the same `seance-core` skeleton: every phone becomes a singing 3D ghost alongside the laptop keyboard. |
+| ![Ghost Ear audio-first lab interface with keyboard shortcuts and speech rate control](docs/blog/images/ui-ghost-ear.png) | ![One-page Skeleton Crew architecture diagram showing phone, relay, seance-core, MCP server, and both apps](docs/blog/images/skeleton-crew-architecture.png) |
+| **Ghost Ear (`/hear`).** Audio-first, keyboard-driven experiment runner with expanded spoken units and darkroom mode. | **Skeleton Crew architecture.** Rendered from [`docs/blog/src/cards.html`](docs/blog/src/cards.html): one core (`seance-core`) feeding both `poltergeist-lab` and `banshee-choir`. |
 
 ---
 
@@ -29,13 +43,13 @@ The workspace separates a single sensor and physics core from two distinct appli
 - **`apps/poltergeist-lab` (body one):** Nine guided physics and engineering experiments (`/lab`, `/hear`, `/bench`, `/array`, `/gate`, `/circle`, `/skeptic`, `/replay`) with live **Motion Twin** physical reconstructions (`"Reconstructed from your <sensor>"` vs toggleable `"Model"`), uncertainty budgets, and the Physics Oracle.
 - **`apps/banshee-choir` (body two):** A multiplayer spatial Web Audio instrument (`/choir/`) where each phone becomes a singing 3D ghost with scale snapping, 8 instruments, an 8-key sing pad, shake-for-tremolo, and a bar-quantized Ghost Looper.
 
-Both apps share `seance-core` and `seance-relay`, while caring about opposite things: the lab needs microsecond timing and error bars; the choir needs low latency.
+Both apps share `seance-core` and `seance-relay`, while optimizing for opposite constraints: the lab needs microsecond timing and error bars; the choir needs low latency.
 
 ---
 
 ## Live deployment (Vercel + AWS)
 
-You can open the deployed app from any laptop and join from any phone on cellular or Wi-Fi—no local install required:
+Open the deployed app from any laptop and join from any phone on cellular or Wi-Fi—no local install required:
 
 | Component | Host | Endpoint / Details |
 | :--- | :--- | :--- |
@@ -43,19 +57,7 @@ You can open the deployed app from any laptop and join from any phone on cellula
 | **WebSocket Relay** (`seance-relay`) | **AWS** (`us-east-1`) | **`wss://d2o4gc0z53p6sc.cloudfront.net`** — EC2 `t3.micro` running `seance-relay` (`systemd` on port `4000`) behind Nginx (`port 80`) and CloudFront TLS (`redirect-to-https`, `CachingDisabled`, `AllViewer`) |
 | **Relay Health Check** | **AWS CloudFront** | [`https://d2o4gc0z53p6sc.cloudfront.net/healthz`](https://d2o4gc0z53p6sc.cloudfront.net/healthz) — returns `200 OK` with `{"status":"ok","rooms":N}` |
 
-**Why CloudFront in front of EC2:** iOS Safari and Android Chrome block `DeviceMotionEvent` and `ws://` connections from `https://` pages unless the WebSocket endpoint is also `wss://` with a valid certificate. Terminating TLS in CloudFront on `d2o4gc0z53p6sc.cloudfront.net` lets the Vercel HTTPS frontend connect over `wss://` with zero custom domain setup.
-
 To deploy your own copy, see [`docs/deploy.md`](docs/deploy.md) (set `VITE_RELAY_URL` to your `wss://` relay host).
-
----
-
-## Try it in 60 seconds
-
-1. Open **[https://seance-kiro.vercel.app](https://seance-kiro.vercel.app)** on a laptop (or `http://localhost:5173` locally).
-2. Scan the QR code on `/session` with your phone's camera, enter a name, and tap **Begin Possession** to stream motion data to the 3D ghost.
-3. Open **Poltergeist Lab** (`/lab`) to run an experiment, or **Banshee Choir** (`/choir/`) to sing together with your phone or laptop keyboard (`A`–`K` + `Space`).
-
-No phone handy? Use **Replay Mode** (`/replay`) for 5 bundled traces, **Apparition Gate** (`/gate`) with your webcam, or **The Singing Ruler** (`/lab/singing-ruler`) with your laptop microphone.
 
 ---
 
@@ -91,6 +93,24 @@ Or run the relay, lab, and choir together for phone testing:
 
 ```bash
 pnpm dev:phone
+```
+
+---
+
+## Prove it rather than read about it
+
+Run the typechecker and full Vitest suite (unit tests, `fast-check` property-based tests, and trace-replay regressions):
+
+```bash
+pnpm typecheck
+pnpm test
+```
+
+Latest run on `main`:
+
+```text
+ Test Files  66 passed (66)
+      Tests  431 passed (431)
 ```
 
 ---
@@ -158,22 +178,19 @@ graph TD
 
 ---
 
-## Adding a new experiment
+## Design decisions worth explaining
 
-Each experiment in `apps/poltergeist-lab/src/experiments/<id>/` is split into pure math modules and a declarative definition:
-
-1. `theory.ts` — analytical physics equations.
-2. `uncertainty.ts` — Gaussian error propagation.
-3. `analysis.ts` — signal extraction returning `Quantity<U>` measurements and error bounds.
-4. `twin.ts` — pure deterministic Motion Twin frame reconstruction from sensor samples.
-5. `index.ts` — registration via `defineExperiment()`.
+- **Branded `Quantity<U>` at every module boundary.** Bare numbers caused unit mix-ups early on, so `packages/seance-core/src/units.ts` forces explicit SI units; the cost is wrapper conversions at UI edges.
+- **Refuse passes above 20% relative uncertainty.** A 15 ± 6 m/s² hand-held pendulum technically enclosed 9.81 m/s² and passed; capping passes at `σ / |value| ≤ 0.20` prevents false confidence, at the cost of rejecting noisy hand-held swings.
+- **CloudFront TLS in front of EC2 `seance-relay`.** iOS Safari and Android Chrome block `DeviceMotionEvent` and `ws://` on `https://` pages unless the WebSocket endpoint is also `wss://` with a valid certificate; CloudFront (`d2o4gc0z53p6sc.cloudfront.net`) provides `wss://` termination without buying a custom domain.
+- **Pure math in `packages/`, rendering in `apps/`.** Keeps physics equations, error propagation, and Motion Twin reconstruction deterministic and property-testable in Node without a browser.
 
 ---
 
 ## What is verified, and what is not
 
 **Verified:**
-- **Typecheck & test suite:** `pnpm typecheck` and `pnpm test` (`vitest run`) cover unit tests, `fast-check` property-based tests (no pass on missing data or >20% relative uncertainty, clock-skew bounds, weighted-mean bounds, Nyquist aliasing), and trace-replay regressions. See [`docs/KIRO-WRITEUP.md`](docs/KIRO-WRITEUP.md) for Kiro hook, agent, and MCP verification details.
+- **Typecheck & test suite:** `pnpm typecheck` and `pnpm test` (`66` files, `431` tests) pass on `main`, covering unit tests, `fast-check` property-based tests, and trace-replay regressions. See [`docs/KIRO-WRITEUP.md`](docs/KIRO-WRITEUP.md) for Kiro hook, agent, and MCP verification details.
 - **Live deployment:** Verified `https://seance-kiro.vercel.app` (`/`, `/session`, `/lab`, `/replay`, `/hear`, `/choir/`, `/join.html`) in headless Chromium with zero console/page errors, `https://d2o4gc0z53p6sc.cloudfront.net/healthz` returning `200 OK`, and live `wss://` room creation + peer join over CloudFront.
 
 **Not verified (limits to know):**
