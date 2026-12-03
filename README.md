@@ -25,6 +25,14 @@
 
 ---
 
+## Demo Video
+
+[![Watch the Séance Demo](https://img.youtube.com/vi/wdTlGj5SruA/maxresdefault.jpg)](https://youtu.be/wdTlGj5SruA)
+
+[Watch the demo on YouTube](https://youtu.be/wdTlGj5SruA)
+
+---
+
 ## Visual Walkthrough
 
 Every screenshot below was captured directly from the running local Vite servers at `1440×900`:
