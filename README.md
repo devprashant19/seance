@@ -1,188 +1,242 @@
-# Séance: every phone is already a lab
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="Séance: The phone lab you can see, hear, and trust." width="100%" />
+</p>
 
-> Turn any phone into a calibrated, uncertainty-aware physics instrument and spatial synth in five seconds—or replay real traces on a laptop with zero hardware.
+<p align="center">
+  <a href="https://github.com/devprashant19/seance/actions/workflows/ci.yml"><img src="https://github.com/devprashant19/seance/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT" />
+  <img src="https://img.shields.io/badge/TypeScript-7.x-blue.svg" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/pnpm-10.20-orange.svg" alt="pnpm" />
+  <img src="https://img.shields.io/badge/Tests-66%20files%20%7C%20428%20passed-brightgreen.svg" alt="Tests: 66 files | 428 passed" />
+</p>
 
-[![CI](https://github.com/devprashant19/seance/actions/workflows/ci.yml/badge.svg)](https://github.com/devprashant19/seance/actions/workflows/ci.yml)
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
-
-- **Run it:** locally with the Quickstart below, or deploy your own copy with [`docs/deploy.md`](docs/deploy.md) (Vercel + Railway)
-- **Demo video:** linked on the Devpost submission
-- **How Kiro built it:** [`docs/KIRO-WRITEUP.md`](docs/KIRO-WRITEUP.md)
-
-## ⚡ Try it in 60 seconds
-
-1. Open the live demo (or your local `http://localhost:5173`) on your laptop.
-2. Scan the on-screen QR code with your phone's camera (or tap **Try Replay Mode** if you only have a laptop).
-3. Tilt and shake your phone to possess the 3D ghost avatar in real time.
-4. Open **Poltergeist Lab** (`/lab`) to run an experiment and get an honest Physics Oracle verdict, or open **Banshee Choir** (`/choir/`) to sing together with your phone's orientation and touch.
-
-## 💀 Skeleton Crew Architecture
-
-Built for **Kiroween 2026 (Skeleton Crew)** around **one shared core** and **two distinct applications**:
-
-- **Shared Core — [`packages/seance-core`](packages/seance-core):** Branded `Quantity<U>` SI units, `Spirit` lifecycle contracts, WebSocket phone-bridge transport + NTP clock sync, DSP (FFT, biquad filters, zero-crossing, photogates, modal analysis), and `.seance` v1 trace recording/replay.
-- **App 1 — [`apps/poltergeist-lab`](apps/poltergeist-lab):** Guided physics & engineering laboratory (`/lab`, `/hear`, `/bench`, `/array`, `/gate`, `/circle`, `/skeptic`, `/replay`) with uncertainty budgets, animated step-by-step demos, and an honest Physics Oracle.
-- **App 2 — [`apps/banshee-choir`](apps/banshee-choir):** Multi-device spatial Web Audio synthesizer (`/choir/`) where each phone becomes a singing voice with scale snapping, formant filters, and a bar-quantized Ghost Looper.
+> **Every smartphone already carries a 6-axis IMU, microphone, and camera — yet physics classrooms still lack calibrated, accessible lab instruments.**  
+> **Séance** turns any phone browser into a 60–200 Hz measurement peripheral paired with a laptop display in five seconds, propagating real SI uncertainties and supporting offline replay, webcam photogates, and auditory-first experimentation.
 
 ---
 
-## 🌟 Key Highlights
+## Why Séance Exists
 
-- **5-Second Zero-Install Setup**: Scan a QR code on your laptop screen. Your phone connects over `seance-relay` and streams calibrated IMU sensor data.
-- **The Reality Loop**: Guided phone calibration rituals, device passports (`/bench`), and event-window extraction that turns real phone physical impacts into permanent regression tests.
-- **Smoked-Drum Recorder**: An extremum-preserving `<canvas>` seismograph strip chart that tracks raw physical signals at 60 fps without masking micro-peaks or dropouts.
-- **Spirit Array**: Synchronize 2 to 6 phones on a plank or coupled pendulum to measure modal resonance shapes, beat frequencies, and strict clock skew uncertainty bounds ($\Delta t_{skew} \ge \frac{1}{2}\min(RTT)$).
-- **Apparition Gate**: A contactless optical photogate and stroboscopic tachometer running laptop-only with your webcam, flagging Nyquist aliasing.
-- **Séance Circle (Classroom Mode)**: Team dot plots with error bars, inverse-variance weighted consensus ($1/\sigma^2$), and non-censored outlier detection ($|x - \text{med}| > 3\cdot\text{MAD}$).
-- **Skeptic's Séance**: Environmental audit inspecting 1–20 Hz infrasound and rolling-shutter mains light flicker, guarded by `ClaimGuard`.
-- **Ghost Ear (listen to your experiment)**: Run gravity, acoustic stiffness and rotational-dynamics experiments by ear: log-pitch sonification, tilt-to-scrub, haptics, and spoken results with expanded units ("9.81 plus or minus 0.04 metres per second squared"). Designed with blind and low-vision learners in mind; see [Accessibility](#-accessibility) for what is and isn't tested yet.
-- **Motion Twin**: Side-by-side physical reconstruction (`"Reconstructed from your <sensor>"`) beside the live chart with a toggleable `"Model"` theory ghost and honest refusal states across all 9 experiments.
+1. **Hardware scarcity**: Dedicated classroom sensor carts cost hundreds of dollars per bench; students studying remotely have none.
+2. **Raw-dump sensor apps**: Existing phone sensor apps display raw `x/y/z` numbers without timestamp resampling, low-pass filtering, or Gaussian uncertainty propagation.
+3. **Visual-only interfaces**: Blind and low-vision students are routinely excluded from experimental physics labs because graphs and readouts have no auditory equivalent.
+
+**The Central Idea:** Treat the phone as a stateless, zero-install sensor stream (`join.html`, **1.98 kB gzip JS**) and keep all signal processing, branded SI units, and uncertainty math inside a pure, property-tested core (`seance-core`). That same skeleton powers **Poltergeist Lab** (physics), **Banshee Choir** (spectral motion synthesis), and **Ghost Ear** (auditory-first lab).
 
 ---
 
-## 🏗️ Architecture
+## Visual Walkthrough
+
+Every screenshot below was captured directly from the running local Vite servers at `1440×900`:
+
+### 1. Product Landing & 5-Second QR Pairing
+
+| Product Homepage (`/`) | Live Summoning Circle (`/session`) |
+|---|---|
+| ![Poltergeist Lab Homepage](docs/assets/screenshots/poltergeist-lab-landing.png) | ![Poltergeist Lab Session](docs/assets/screenshots/poltergeist-lab-session.png) |
+| Introduces the platform and routes directly to live sessions, experiments, or offline replay. | Connects to `seance-relay`, issues a 4-character room code + `hostToken`, and renders a scannable QR code for `join.html`. |
+
+### 2. Physics Experimentation & Offline Replay
+
+| Experiment Library (`/lab`) | Offline Replay Mode (`/replay`) |
+|---|---|
+| ![Poltergeist Lab Experiments](docs/assets/screenshots/poltergeist-lab-experiments.png) | ![Poltergeist Lab Replay Mode](docs/assets/screenshots/poltergeist-lab-replay.png) |
+| Houses `spin-find-chip`, `pendulum-g`, `free-fall`, `singing-ruler`, and multi-phone array experiments. | Replays bundled `.seance` traces recorded from real iPhone and Android devices — zero phone required. |
+
+### 3. Accessibility, Contactless Optics, Classroom Consensus & Audio Synthesis
+
+| Ghost Ear (`/hear`) | Apparition Gate (`/gate`) |
+|---|---|
+| ![Ghost Ear Accessible Lab](docs/assets/screenshots/ghost-ear-lab.png) | ![Apparition Gate Photogate](docs/assets/screenshots/apparition-gate.png) |
+| Auditory-first lab using log-pitch sonification, earcons, tilt-to-scrub, and spoken SI uncertainties. | Contactless laptop-webcam optical photogate & tachometer with Nyquist aliasing detection. |
+
+| Séance Circle (`/circle`) | Banshee Choir (`/choir/`) |
+|---|---|
+| ![Séance Circle Classroom Mode](docs/assets/screenshots/seance-circle.png) | ![Banshee Choir Stage](docs/assets/screenshots/banshee-choir-stage.png) |
+| Aggregates classroom runs with inverse-variance weighting ($1/\sigma^2$) and MAD outlier detection. | Zero-sample Web Audio dual-formant vocal synthesizer and 4-track bar-clock quantized Ghost Looper. |
+
+---
+
+## System Architecture
 
 ```mermaid
-graph TD
-    subgraph Hardware ["Input Spirits"]
-        Phone["Smartphone (Motion / IMU)"]
+flowchart TD
+    subgraph Inputs ["Input Spirits"]
+        Phone["Smartphone (join.html / DeviceMotion)"]
         Webcam["Laptop Webcam (Apparition Gate)"]
         Mic["Microphone (Acoustic Spectrum)"]
-        Replay["Recorded Traces (.seance)"]
+        Replay["Bundled Traces (.seance)"]
     end
 
-    subgraph Core ["packages/seance-core (The Skeleton)"]
-        SpiritInterface["Spirit Contract (Units & Invariants)"]
-        DSP["DSP Engines (Modal, FFT, Filters, Photogate)"]
-        RealityLoop["Reality Loop (Passports, Events, Traces)"]
-        CircleStats["Classroom Aggregation & Outliers"]
+    subgraph Core ["packages/seance-core"]
+        Spirit["Spirit Contract & Branded SI Units"]
+        DSP["DSP Engines (FFT, Biquad, Photogate, Modal)"]
+        Reality["Reality Loop (Passports & Traces)"]
+        Circle["Circle Stats & ClaimGuard"]
     end
 
     subgraph Relay ["packages/seance-relay"]
-        WS["WebSocket Server (Clock Sync & Routing)"]
+        WS["WebSocket Room Server (Clock Sync & Limits)"]
     end
 
-    subgraph Output ["Output Spirits & Tools"]
+    subgraph Outputs ["Output Spirits & Tooling"]
+        Avatars["seance-avatars (3D/2D & Smoked Drum)"]
         Sonify["seance-sonify (Log Pitch, Earcons, Speech)"]
-        Avatars["seance-avatars (3D Avatars & Smoked Drum)"]
-        MCP["seance-mcp (AI Agent Tools & Audits)"]
+        MCP["seance-mcp (Stdio MCP Server)"]
     end
 
     subgraph Apps ["Applications"]
-        Lab["Poltergeist Lab (/lab, /hear, /bench, /array, /gate, /circle, /skeptic)"]
-        Choir["Banshee Choir (Spatial Phone Chorus)"]
-        Scaffold["create-seance-app (CLI Generator)"]
+        Lab["Poltergeist Lab"]
+        Choir["Banshee Choir"]
+        CLI["create-seance-app"]
     end
 
-    Phone --> WS --> SpiritInterface
-    Webcam --> SpiritInterface
-    Mic --> SpiritInterface
-    Replay --> SpiritInterface
-    SpiritInterface --> DSP --> RealityLoop --> CircleStats
-    SpiritInterface --> Avatars
-    SpiritInterface --> Sonify
-    SpiritInterface --> MCP
-    SpiritInterface --> Lab
-    SpiritInterface --> Choir
+    Phone --> WS --> Spirit
+    Webcam --> Spirit
+    Mic --> Spirit
+    Replay --> Spirit
+    Spirit --> DSP --> Reality --> Circle
+    Spirit --> Avatars
+    Spirit --> Sonify
+    Spirit --> MCP
+    Spirit --> Lab
+    Spirit --> Choir
+```
+
+### `Spirit` Transport State Machine
+
+Every input transport (`phone-bridge`, `replay`, `local`, `camera`) implements the `Spirit` contract in `packages/seance-core/src/base-spirit.ts`:
+
+```mermaid
+stateDiagram-v2
+    [*] --> idle
+    idle --> connecting: connect()
+    connecting --> ready: welcome / loaded
+    ready --> streaming: start()
+    streaming --> paused: pause() / visibility hidden
+    paused --> streaming: resume()
+    connecting --> error: timeout / permission denied
+    streaming --> error: relay dropped
+    error --> connecting: reconnect()
 ```
 
 ---
 
-## 📦 Monorepo Workspace
+## Core Engineering Workflows
 
-| Package / App | Description |
-|---|---|
-| [`packages/seance-core`](packages/seance-core) | Core skeleton: `Spirit` contracts, unit system, robust DSP, photogates, reality loop, passports, array sync, and classroom statistics. |
-| [`packages/seance-sonify`](packages/seance-sonify) | Auditory display engine: continuous log-pitch mapping, acoustic earcons, speech synthesis, and scrub-by-tilt. |
-| [`packages/seance-avatars`](packages/seance-avatars) | 3D/2D spiritual avatars, mood health monitoring, and the Smoked Drum seismograph. |
-| [`packages/seance-relay`](packages/seance-relay) | Low-latency room server with sub-millisecond clock synchronization and role management. |
-| [`packages/seance-mcp`](packages/seance-mcp) | Model Context Protocol server exposing real device traces, passports, and sonification audits to AI assistants. |
-| [`packages/create-seance-app`](packages/create-seance-app) | Scaffolding CLI with starter templates (`lab`, `ghost-ear`, `array`). |
-| [`apps/poltergeist-lab`](apps/poltergeist-lab) | The main scientific playground: Ghost Ear, WraithBench, Spirit Array, Apparition Gate, Circle, and Skeptic. |
-| [`apps/banshee-choir`](apps/banshee-choir) | Multi-device interactive spatial sound synthesis experiment. |
+### 1. Phone-to-Host Pairing & Clock Synchronization
+
+```mermaid
+sequenceDiagram
+    participant Host as Laptop (Host)
+    participant Relay as seance-relay (:4000)
+    participant Phone as Phone (join.html)
+
+    Host->>Relay: hello (role: host)
+    Relay-->>Host: welcome (roomCode, hostToken)
+    Phone->>Relay: hello (role: peer, roomCode)
+    Relay-->>Phone: welcome
+    Relay-->>Host: peer-joined
+    Phone->>Relay: sync-ping (t0)
+    Relay-->>Phone: sync-pong (t0, t1)
+    loop Every 50ms
+        Phone->>Relay: sensor batch (gyro, accel, orientation)
+        Relay->>Host: forwarded batch
+    end
+```
+
+1. **Single-Gesture Permissions**: On iOS Safari, `DeviceMotionEvent.requestPermission()` must be called synchronously inside a user tap. `join.html` binds this to the **Begin the séance** button and acquires a Screen Wake Lock.
+2. **Failure Recovery**: Missing HTTPS (`!window.isSecureContext`), denied permissions, or unreachable relays render `<SpiritTrouble />` (`packages/seance-avatars`) with plain-language recovery steps and a one-click fallback to **Replay Mode**.
+
+### 2. Physics Analysis, Filtering & Deliverables
+
+1. **Resampling & DSP**: Irregular browser timestamps are resampled to a uniform grid (`seance-core/src/dsp/resample.ts`) before FFT, zero-crossing detection, or rotating-frame least squares (`spin-find-chip`).
+2. **Exorcism Slider**: Applies a zero-phase forward-backward 2nd-order Butterworth low-pass filter for visual inspection while keeping `analyze()` independent on a fixed calibrated cutoff.
+3. **Ask the Spirit & Haunted Notebook**: `explain.ts` evaluates deterministic rules over `HealthReport` and uncertainty budgets offline; `NotebookView.tsx` formats `Measured` values to uncertainty significant figures and exports print-ready PDF (`@media print`) and CSV.
 
 ---
 
-## 🚀 Quickstart
+## Engineering Decisions & Trade-offs
+
+| Decision | Problem | Chosen Approach | Trade-off |
+|---|---|---|---|
+| **Standalone `join.html` entry** | Mobile join route needed `≤ 50 kB` gzip JS; React + React Router exceeded budget. | Dedicated Vite multi-page entry (`join.html` + `src/join-standalone.ts`) with zero framework overhead (**1.98 kB gzip JS**). | Slight UI duplication with the React `/join/:code` fallback route. |
+| **Pure math in `packages/`** | Mixing physics math with React state makes unit/property testing brittle. | `seance-core` holds all DSP, units, and uncertainty math; UI only renders. | Requires building `seance-core` before running downstream Vite/test commands. |
+| **Deterministic `Ask the Spirit`** | External LLM calls add latency, API key risk, and offline failure modes. | Rule-based diagnostic engine (`explain.ts`) evaluating `HealthReport` and uncertainty budgets offline. | Explanations are bounded to defined rules rather than open-ended prose. |
+| **Ephemeral `seance-relay`** | Storing student sensor data introduces privacy and storage overhead. | In-memory rooms with token-bucket rate limiting and zero disk persistence. | Room state is lost if the relay process restarts (mitigated by `hostToken` resume). |
+
+---
+
+## Verification & Engineering Transparency
+
+| Category | What Was Checked | Result |
+|---|---|---|
+| **Tested Automatically** | `pnpm typecheck` across all 9 TypeScript workspace projects | **0 errors** |
+| **Tested Automatically** | `pnpm test` (Vitest unit, contract, and `fast-check` property-based suites) | **66 test files \| 428 tests passed (0 failures)** |
+| **Tested Automatically** | `pnpm build` (Core TypeScript builds + Vite production bundles) | **Clean build** (`join.html`: 1.98 kB gzip JS) |
+| **Demonstrated Locally** | Live Vite dev servers (`:5173`, `:5174`) + `seance-relay` (`:4000`) + 8 headless Chrome screenshots | **Verified** (`docs/assets/screenshots/`) |
+| **Measured in Docs** | Real-phone stream rate & local relay latency (`docs/perf.md`, `docs/sensor-reality.md`) | **59.99 Hz, 0 dropouts**; **3.3 ms median** local relay |
+| **Not Yet Verified** | Formal blind/low-vision user study for Ghost Ear (`docs/studies/ghost-ear-study.md`) | **Study Pending** (protocol documented, no participant trials claimed) |
+
+---
+
+## Monorepo Workspace
+
+| Package / App | Responsibility |
+|---|---|
+| [`apps/poltergeist-lab`](apps/poltergeist-lab) | Physics experimentation app (`/`, `/session`, `/lab`, `/replay`, `/hear`, `/bench`, `/array`, `/gate`, `/circle`, `/skeptic`). |
+| [`apps/banshee-choir`](apps/banshee-choir) | Multi-phone spectral vocal synthesizer and quantized Ghost Looper (`/choir/`). |
+| [`packages/seance-core`](packages/seance-core) | Core SDK: `Spirit` state machine, branded SI units, DSP toolkit, photogates, passports, and transports. |
+| [`packages/seance-avatars`](packages/seance-avatars) | Three.js 3D Poltergeist, 2D reduced-motion SVG, mood badges, `<SpiritTrouble />`, and Smoked-Drum chart. |
+| [`packages/seance-relay`](packages/seance-relay) | WebSocket room server with token-bucket rate limiting, origin checks, and host-resume tokens. |
+| [`packages/seance-sonify`](packages/seance-sonify) | Auditory display engine for Ghost Ear: log-pitch mapping, earcons, speech synthesis, and tilt-scrubbing. |
+| [`packages/seance-mcp`](packages/seance-mcp) | Stdio Model Context Protocol server exposing trace stats, experiment runners, and sonification audits. |
+| [`packages/create-seance-app`](packages/create-seance-app) | CLI scaffolder (`pnpm create seance-app <dir>`) with starter templates and `.kiro/` hooks. |
+
+---
+
+## Quickstart
 
 ### Prerequisites
-- Node.js >= 18
-- pnpm >= 8 (`corepack enable`)
+- **Node.js** >= 18
+- **pnpm** >= 8 (`corepack enable`)
 
-### 1. Run Local Dev Server
+### Install, Build & Run
 ```bash
-# Clone and install dependencies
 git clone https://github.com/devprashant19/seance.git
 cd seance
 pnpm install
-
-# Build core packages
-pnpm --filter seance-core build
-pnpm --filter seance-sonify build
-pnpm --filter seance-mcp build
-
-# Start relay server (Terminal 1)
-pnpm dev:relay
-
-# Start Poltergeist Lab (Terminal 2)
-pnpm -F poltergeist-lab dev
+pnpm build
+pnpm dev:phone
 ```
 
-### 2. Connect Your Phone
-1. Open `http://localhost:5173` on your laptop.
-2. Scan the on-screen QR code with your phone camera, or open the link directly on your phone.
-3. Tap **Begin Possession** on your phone to stream motion data.
-
-### 3. Laptop-Only Path (No Phone Required!)
-No phone available? You can explore every feature directly:
-- **Apparition Gate** (`/gate`): Uses your laptop webcam as an optical photogate and tachometer.
-- **The Singing Ruler** (`/lab/singing-ruler`): Uses your laptop microphone to measure Young's modulus.
-- **Recorded Hauntings** (`/replay`): Replay real physical `.seance` traces collected from iPhones and Pixels.
-- **Skeptic's Séance** (`/skeptic`): Inspect room lighting and environmental floor vibrations with ClaimGuard.
+Or start each service individually:
+```bash
+pnpm dev:relay   # WebSocket relay on ws://localhost:4000
+pnpm dev:lab     # Poltergeist Lab on http://localhost:5173
+pnpm dev:choir   # Banshee Choir on http://localhost:5174/choir/
+```
 
 ---
 
-## 🧩 Adding a New Experiment in 4 Files
+## Security & Ethical Claims
 
-Séance makes adding new physics experiments declarative:
-
-1. **`src/experiments/<id>/theory.ts`**: Pure physics equations and analytical derivations.
-2. **`src/experiments/<id>/uncertainty.ts`**: Pure Gaussian error propagation formulas.
-3. **`src/experiments/<id>/analysis.ts`**: Signal extraction algorithms returning measured quantities and error bounds.
-4. **`src/experiments/<id>/index.ts`**: Declarative definition registering inputs, channels, and safety notes with `defineExperiment()`.
+- **Zero Client Secrets**: Static scans across `apps/` and `packages/` found 0 hardcoded API keys, tokens, `eval()`, or `dangerouslySetInnerHTML`.
+- **Transport Security**: `DeviceMotion` / `DeviceOrientation` require HTTPS (`window.isSecureContext`) in production; non-secure origins are handled via `<SpiritTrouble />`.
+- **Claim Guard**: Automated static/runtime checks block pseudoscientific claims, unverified accessibility certifications, and medical diagnostics.
+- **Vulnerability Reporting**: See [`SECURITY.md`](SECURITY.md).
 
 ---
 
-## ♿ Accessibility
+## Limitations & Future Work
 
-**Ghost Ear** is designed so an experiment can be run without looking at the screen:
-- **Audio for every phase**: readiness, start, peaks, impact and completion each have their own earcon and log-frequency pitch.
-- **Tilt-to-scrub**: tilt the phone to move through the recording and hear its turning points.
-- **Spoken results with uncertainty**: quantities are read out with expanded units, including "Too uncertain to judge" when the error bar is too wide.
-- **Darkroom mode**: a high-contrast, pure-black theme.
-
-**Tested:** the sonification and speech logic is covered by unit and property-based tests. The protocol for a study with blind and low-vision learners is in [`docs/studies/ghost-ear-study.md`](docs/studies/ghost-ear-study.md). We make no accessibility-outcome or certification claim.
+- **Ghost Ear Accessibility Study**: Marked `Study Pending` — empirical user study protocol is documented in [`docs/studies/ghost-ear-study.md`](docs/studies/ghost-ear-study.md), with formal participant evaluation pending.
+- **npm Publishing**: `create-seance-app` currently targets local/monorepo workspace links rather than published npm packages.
+- **Dependency Advisory**: `pnpm audit --prod` reports 0 vulnerabilities in frontend apps and 1 transitive advisory in `packages/seance-mcp` (`@modelcontextprotocol/sdk` -> `cross-spawn`, Windows batch-file spawning).
 
 ---
 
-## 🛡️ Ground Rules & Ethical Claims
+## Contributing & License
 
-1. **No Fake Numbers**: All benchmarks and numbers in documentation are real and measured. Anything we did not measure is left out rather than estimated.
-2. **Units & Uncertainties**: Every physical quantity has an explicit SI unit and uncertainty bound ($x \pm \delta x$).
-3. **Claim Guard**: Automated static and runtime validation blocks claims of supernatural detection, unverified accessibility certifications, and medical diagnostics.
-4. **Pure Maths in Packages**: React components only render; all mathematical equations reside in pure, property-tested functions in `packages/`.
-
----
-
-## 🔒 Security
-
-- **Zero Client Secrets**: Static scans across `apps/` and `packages/` confirm no hardcoded API keys, tokens, or `eval()` / `dangerouslySetInnerHTML` usage.
-- **Ephemeral Relay**: `seance-relay` enforces per-room rate limits, origin checks, and payload validation without persisting sensor data to disk.
-- **Transport Security**: DeviceMotion and DeviceOrientation APIs require HTTPS (`window.isSecureContext`) in production; non-secure origins are caught and handled gracefully via `<SpiritTrouble />`.
-- **Dependency Audit**: `pnpm audit --prod` reports 0 vulnerabilities in frontend apps (`poltergeist-lab`, `banshee-choir`) and 1 transitive advisory in `@modelcontextprotocol/sdk` -> `cross-spawn` (`GHSA-ghv9-86vm-4v8m`, Windows-only batch spawning, not reachable in browser/Linux runtime).
-
----
-
-## 👥 Contributors & Acknowledgements
-
-Created for **Kiroween 2026** (category: **Skeleton Crew**). Built with Vite, React, Vitest, Fast-Check, and the Model Context Protocol (MCP).
+- **Contributing**: See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+- **License**: Released under the [MIT License](LICENSE).
