@@ -174,6 +174,15 @@ Séance makes adding new physics experiments declarative:
 
 ---
 
+## 🔒 Security
+
+- **Zero Client Secrets**: Static scans across `apps/` and `packages/` confirm no hardcoded API keys, tokens, or `eval()` / `dangerouslySetInnerHTML` usage.
+- **Ephemeral Relay**: `seance-relay` enforces per-room rate limits, origin checks, and payload validation without persisting sensor data to disk.
+- **Transport Security**: DeviceMotion and DeviceOrientation APIs require HTTPS (`window.isSecureContext`) in production; non-secure origins are caught and handled gracefully via `<SpiritTrouble />`.
+- **Dependency Audit**: `pnpm audit --prod` reports 0 vulnerabilities in frontend apps (`poltergeist-lab`, `banshee-choir`) and 1 transitive advisory in `@modelcontextprotocol/sdk` -> `cross-spawn` (`GHSA-ghv9-86vm-4v8m`, Windows-only batch spawning, not reachable in browser/Linux runtime).
+
+---
+
 ## 👥 Contributors & Acknowledgements
 
 Created for **Kiroween 2026** (category: **Skeleton Crew**). Built with Vite, React, Vitest, Fast-Check, and the Model Context Protocol (MCP).
